@@ -1,101 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>webOS 4K Cinema Player</title>
-    <!-- Inter Font for Crisp 10-Foot TV Legibility -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                    keyframes: {
-                        welcomeEyebrow: {
-                            '0%': { opacity: '0', transform: 'translateY(10px)', letterSpacing: '0.45em' },
-                            '100%': { opacity: '1', transform: 'translateY(0)', letterSpacing: '0.3em' }
-                        },
-                        welcomeTitle: {
-                            '0%': { opacity: '0', transform: 'translateY(18px) scale(0.96)', letterSpacing: '0.12em', filter: 'blur(8px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)', letterSpacing: '-0.02em', filter: 'blur(0px)' }
-                        },
-                        welcomeLine: {
-                            '0%': { opacity: '0', transform: 'scaleX(0)' },
-                            '100%': { opacity: '1', transform: 'scaleX(1)' }
-                        },
-                        welcomeSub: {
-                            '0%': { opacity: '0', transform: 'translateY(8px)' },
-                            '100%': { opacity: '0.75', transform: 'translateY(0)' }
-                        }
-                    },
-                    animation: {
-                        welcomeEyebrow: 'welcomeEyebrow 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards',
-                        welcomeTitle: 'welcomeTitle 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards',
-                        welcomeLine: 'welcomeLine 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards',
-                        welcomeSub: 'welcomeSub 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards'
-                    }
-                }
-            }
-        };
-    </script>
+<!-- ... existing code ... -->
+        .anim-welcome-sub {
+            animation: welcomeSub 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+        }
+        /* Ensures hidden HUD bars never block clicks on the OK.ru player beneath */
+        .hud-hidden-panel {
+            pointer-events: none !important;
+            visibility: hidden;
+        }
+    </style>
 </head>
-<body class="bg-[#050507] text-white font-sans overflow-hidden select-none h-screen w-screen antialiased">
-
-    <!-- Main Fullscreen-Capable Cinema Stage -->
-    <main id="cinemaStage" class="relative w-full h-full flex items-center justify-center bg-black overflow-hidden">
-
-        <!-- Video Container with Dynamic 4K Zoom & Picture Filters -->
-        <div id="videoTransformLayer" class="relative w-full h-full flex items-center justify-center transition-all duration-500 ease-out scale-100 brightness-100 contrast-100 saturate-100">
-            <!-- Embedded OK.ru Video Iframe -->
-            <iframe
-                id="videoFrame"
-                src="https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1"
-                title="OK.ru Embedded Video Stream"
-                class="w-full h-full border-0 bg-black"
-                frameborder="0"
-                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-                allowfullscreen
-            ></iframe>
-        </div>
-
-        <!-- Subtle Loading Overlay (Visible Briefly on Restart/Reload) -->
-        <div id="loadingOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/90 backdrop-blur-sm pointer-events-none transition-opacity duration-300">
-            <div class="w-14 h-14 rounded-full border-4 border-white/20 border-t-rose-500 animate-spin mb-4"></div>
-            <p class="text-xl sm:text-2xl font-semibold tracking-wide text-white/90">Reloading Video Stream...</p>
-        </div>
-
-        <!-- OLED Standby Curtain (Guaranteed Full Pause/Mute via Any Remote) -->
-        <div id="standbyOverlay" class="hidden absolute inset-0 z-25 flex flex-col items-center justify-center bg-[#050507]/95 backdrop-blur-md p-6 text-center">
-            <div class="max-w-xl w-full bg-zinc-900/80 border border-white/10 rounded-3xl p-8 sm:p-10 shadow-2xl flex flex-col items-center gap-6">
-                <div class="w-20 h-20 rounded-full bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400">
-                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div>
-                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Cinema Standby</h2>
-                    <p class="text-zinc-400 text-base sm:text-lg mt-2">Playback has been halted to save OLED screen life and silence audio.</p>
-                </div>
-                <button
-                    id="btnResumeStandby"
-                    type="button"
-                    class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-lg sm:text-xl flex items-center justify-center gap-3 outline-none ring-offset-2 ring-offset-black focus:ring-4 focus:ring-white focus:scale-105 focus:shadow-[0_0_30px_rgba(244,63,94,0.8)] transition-all duration-200 cursor-pointer"
-                >
-                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                    </svg>
-                    <span>Resume Stream</span>
-                </button>
-            </div>
-        </div>
-
+<!-- ... existing code ... -->
         <!-- TV Toast Notification Pill -->
         <div id="tvToast" role="status" aria-live="polite" class="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300 max-w-[90vw]">
             <div class="bg-zinc-950/90 backdrop-blur-xl border border-white/20 text-white px-5 py-3 sm:px-7 sm:py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
@@ -104,368 +18,113 @@
             </div>
         </div>
 
-        <!-- Auto-Hiding 10-Foot Cinema HUD -->
-        <div id="hudContainer" class="fixed inset-0 z-30 flex flex-col justify-between pointer-events-none transition-opacity duration-500 opacity-100">
+        <!-- Always-Active Pointer Wake Strips (Sit Above Iframe So TV Mouse Cursor Always Wakes HUD, Leaving Bottom Clear for OK.ru Controls) -->
+        <div id="edgeWakeTop" aria-hidden="true" class="fixed top-0 left-0 right-0 h-5 z-35 pointer-events-auto"></div>
+        <div id="edgeWakeLeft" aria-hidden="true" class="fixed top-12 bottom-28 left-0 w-5 z-35 pointer-events-auto"></div>
+        <div id="edgeWakeRight" aria-hidden="true" class="fixed top-12 bottom-28 right-0 w-5 z-35 pointer-events-auto"></div>
 
-            <!-- Top Info Bar -->
-            <header class="pointer-events-auto w-full bg-gradient-to-b from-black/90 via-black/55 to-transparent px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-10 flex flex-wrap items-center justify-between gap-3">
-                <!-- App Brand & Stream Title -->
-                <div class="flex items-center gap-3.5">
-                    <div class="w-3.5 h-3.5 rounded-full bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.9)]"></div>
-                    <div>
-                        <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-white leading-tight">webOS 4K Cinema</h1>
-                        <p class="text-xs sm:text-sm text-zinc-400 font-medium">OK.ru Stream &bull; Remote Ready</p>
-                    </div>
-                </div>
+        <!-- Always-Accessible Compact TV Pointer Bar (Visible Whenever Full HUD Is Hidden) -->
+        <div id="miniHandle" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-40 pointer-events-auto opacity-75 hover:opacity-100 transition-opacity duration-200">
+            <div class="flex items-center gap-1.5 sm:gap-2 px-2.5 py-2 rounded-2xl bg-zinc-950/85 hover:bg-zinc-950/95 backdrop-blur-xl border border-white/25 shadow-[0_8px_30px_rgba(0,0,0,0.85)]">
+                <button
+                    id="btnMiniPrev"
+                    type="button"
+                    title="Previous Channel"
+                    class="px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-white/10 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base transition-colors cursor-pointer"
+                >
+                    &lsaquo; CH &minus;
+                </button>
+                <button
+                    id="btnMiniMenu"
+                    type="button"
+                    title="Open Channels &amp; Controls"
+                    class="flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2 rounded-xl bg-rose-600/90 hover:bg-white hover:text-black text-white font-extrabold text-sm sm:text-base transition-colors cursor-pointer"
+                >
+                    <span id="miniChannelDot" class="w-2.5 h-2.5 rounded-full bg-white shrink-0"></span>
+                    <span id="miniChannelLabel">#3</span>
+                    <span class="font-semibold opacity-90">&bull; Menu</span>
+                </button>
+                <button
+                    id="btnMiniNext"
+                    type="button"
+                    title="Next Channel"
+                    class="px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-white/10 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base transition-colors cursor-pointer"
+                >
+                    CH + &rsaquo;
+                </button>
+                <button
+                    id="btnMiniFs"
+                    type="button"
+                    title="Toggle 4K Fullscreen"
+                    class="px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base transition-colors cursor-pointer"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
+                    </svg>
+                </button>
+            </div>
+        </div>
 
-                <!-- Live Picture/Zoom Status Badges & Clock -->
-                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                    <span id="badgeZoom" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-semibold text-zinc-200">
-                        Fit 16:9
-                    </span>
-                    <span id="badgePicture" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-semibold text-zinc-200">
-                        Original
-                    </span>
-                    <span id="badgeScreen" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/35 backdrop-blur-md text-xs sm:text-sm font-semibold text-rose-200">
-                        Windowed
-                    </span>
-                    <div id="tvClock" class="ml-1 px-3.5 py-1.5 rounded-xl bg-black/50 border border-white/10 text-sm sm:text-lg font-bold tabular-nums text-white/95">
-                        --:--
-                    </div>
-                </div>
-            </header>
+        <!-- Auto-Hiding 10-Foot Cinema HUD (Container ALWAYS Stays pointer-events-none So Center Video Is Always Clickable) -->
+        <div id="hudContainer" class="fixed inset-0 z-30 flex flex-col justify-between pointer-events-none transition-opacity duration-300 opacity-100">
 
+            <!-- Top Info Bar (Clean Channel Number Only) -->
+            <header id="hudHeader" class="pointer-events-auto w-full bg-gradient-to-b from-black/90 via-black/55 to-transparent px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-10 flex flex-wrap items-center justify-between gap-3">
+<!-- ... existing code ... -->
             <!-- Bottom D-Pad Remote Control Dock -->
-            <footer class="pointer-events-auto w-full bg-gradient-to-t from-black/95 via-black/85 to-transparent px-3 sm:px-8 lg:px-12 pt-14 pb-5 sm:pb-7 flex flex-col items-center gap-4">
-
-                <!-- Primary TV Button Strip -->
-                <nav id="hudControls" aria-label="TV Remote Playback Controls" class="w-full max-w-7xl flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-
-                    <!-- 1. Fullscreen (Primary Action - Red Button / F) -->
+            <footer id="hudFooter" class="pointer-events-auto w-full bg-gradient-to-t from-black/95 via-black/85 to-transparent px-3 sm:px-8 lg:px-12 pt-14 pb-5 sm:pb-7 flex flex-col items-center gap-3.5">
+<!-- ... existing code ... -->
+                    <!-- 11. Pin Bar Toggle (Keeps Controls Visible Until Hidden Manually) -->
                     <button
-                        id="btnFullscreen"
+                        id="btnPinHud"
                         data-nav="true"
                         type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-400/40 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-400 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_32px_rgba(244,63,94,0.8)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg id="iconFullscreen" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
-                        </svg>
-                        <span id="labelFullscreen">4K Fullscreen</span>
-                        <span class="hidden md:inline-flex items-center justify-center w-3 h-3 rounded-full bg-red-400 border border-white/60"></span>
-                    </button>
-
-                    <!-- 2. Focus Video Player (Direct Pointer/OK Control - ArrowUp) -->
-                    <button
-                        id="btnFocusPlayer"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
+                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-white/10 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
                     >
                         <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                         </svg>
-                        <span>Control Video</span>
+                        <span id="labelPinHud">Pin Bar</span>
                     </button>
 
-                    <!-- Divider -->
-                    <div class="hidden xl:block w-px h-9 bg-white/15 mx-1"></div>
-
-                    <!-- 3. Rewind -10s -->
-                    <button
-                        id="btnRewind"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
-                        </svg>
-                        <span>-10s</span>
-                    </button>
-
-                    <!-- 4. Play / Pause -->
-                    <button
-                        id="btnPlayPause"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M5 5.274c0-1.707 1.826-2.792 3.325-1.977l12.362 6.726c1.566.853 1.566 3.101 0 3.953L8.325 20.702C6.826 21.518 5 20.432 5 18.726V5.274z" />
-                        </svg>
-                        <span>Play / Pause</span>
-                    </button>
-
-                    <!-- 5. Forward +10s -->
-                    <button
-                        id="btnForward"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
-                        </svg>
-                        <span>+10s</span>
-                    </button>
-
-                    <!-- Divider -->
-                    <div class="hidden xl:block w-px h-9 bg-white/15 mx-1"></div>
-
-                    <!-- 6. Zoom / Aspect Mode (Green Button / Z) -->
-                    <button
-                        id="btnZoom"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
-                        </svg>
-                        <span>Zoom</span>
-                        <span class="hidden md:inline-flex w-3 h-3 rounded-full bg-emerald-500 border border-white/50"></span>
-                    </button>
-
-                    <!-- 7. 4K Picture Preset (Yellow Button / P) -->
-                    <button
-                        id="btnPicture"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <span>4K Picture</span>
-                        <span class="hidden md:inline-flex w-3 h-3 rounded-full bg-amber-400 border border-white/50"></span>
-                    </button>
-
-                    <!-- 8. Restart / Reload Stream (Blue Button / R) -->
-                    <button
-                        id="btnRestart"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>Restart</span>
-                        <span class="hidden md:inline-flex w-3 h-3 rounded-full bg-sky-500 border border-white/50"></span>
-                    </button>
-
-                    <!-- 9. Standby / Hard Stop -->
-                    <button
-                        id="btnStandby"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-                        </svg>
-                        <span>Standby</span>
-                    </button>
-
-                    <!-- 10. Remote Guide Modal -->
-                    <button
-                        id="btnGuide"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Remote Guide</span>
-                    </button>
-
-                    <!-- 11. Hide HUD -->
+                    <!-- 12. Hide HUD -->
                     <button
                         id="btnHideHud"
                         data-nav="true"
                         type="button"
                         class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-white/10 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
                     >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                        </svg>
-                        <span class="hidden sm:inline">Hide Bar</span>
-                    </button>
-                </nav>
-
-                <!-- LG webOS Remote Color-Button Legend Bar -->
-                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-5 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md text-xs sm:text-sm text-zinc-300">
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Red / F: Fullscreen</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Green / Z: Zoom</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Yellow / P: Picture</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Blue / R: Restart</span>
-                    <span class="hidden sm:inline text-zinc-500">|</span>
-                    <span class="text-zinc-400">D-Pad &larr; &rarr; Navigate &bull; &uarr; Video Focus &bull; &darr; Show Bar</span>
-                </div>
-            </footer>
-        </div>
-
-        <!-- Remote Control Guide Modal (10-Foot Readable Overlay) -->
-        <div id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-lg p-4 sm:p-8">
-            <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-zinc-950 border border-white/15 rounded-3xl p-6 sm:p-10 shadow-2xl">
-                <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
-                    <div>
-                        <h2 id="guideTitle" class="text-2xl sm:text-3xl font-bold text-white">LG webOS Remote Guide</h2>
-                        <p class="text-zinc-400 text-sm sm:text-base mt-1">Optimized for 4K TVs &amp; LG Magic Remotes</p>
-                    </div>
-                    <span class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-bold">webOS TV</span>
-                </div>
-
-                <!-- Shortcut Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 sm:p-5">
-                        <h3 class="text-base sm:text-lg font-bold text-white mb-3">Remote Color Buttons</h3>
-                        <ul class="space-y-2.5 text-sm sm:text-base text-zinc-300">
-                            <li class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-red-500 shrink-0"></span> <span><strong class="text-white">Red (or F):</strong> Toggle 4K Fullscreen</span></li>
-                            <li class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span> <span><strong class="text-white">Green (or Z):</strong> Cycle Zoom (Fit / 108% / 120%)</span></li>
-                            <li class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-amber-400 shrink-0"></span> <span><strong class="text-white">Yellow (or P):</strong> 4K Picture Enhancer</span></li>
-                            <li class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-sky-500 shrink-0"></span> <span><strong class="text-white">Blue (or R):</strong> Restart Stream from 0:00</span></li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 sm:p-5">
-                        <h3 class="text-base sm:text-lg font-bold text-white mb-3">D-Pad &amp; Media Keys</h3>
-                        <ul class="space-y-2.5 text-sm sm:text-base text-zinc-300">
-                            <li><strong class="text-white">Left / Right:</strong> Move between bottom controls</li>
-                            <li><strong class="text-white">Up Arrow:</strong> Hide bar &amp; focus video player</li>
-                            <li><strong class="text-white">Down Arrow:</strong> Wake &amp; focus control bar</li>
-                            <li><strong class="text-white">Stop Key:</strong> Enter OLED Standby (mute/halt)</li>
-                            <li><strong class="text-white">Back / Esc:</strong> Close menu, exit fullscreen, or hide bar</li>
-                        </ul>
-                    </div>
-                </div>
-
+<!-- ... existing code ... -->
                 <!-- Helpful Technical Note about OK.ru Cross-Origin Player -->
                 <div class="bg-sky-500/10 border border-sky-400/25 rounded-2xl p-4 sm:p-5 mb-7">
-                    <h4 class="text-sky-300 font-bold text-sm sm:text-base mb-1.5">Tip for Pausing &amp; Rewinding OK.ru on webOS</h4>
+                    <h4 class="text-sky-300 font-bold text-sm sm:text-base mb-1.5">Using the LG TV Mouse Pointer</h4>
                     <p class="text-zinc-300 text-xs sm:text-sm sm:leading-relaxed">
-                        Because OK.ru loads inside a secure third-party player frame, web browsers sometimes block external remote buttons from scrubbing its timeline directly. For instant pause/rewind inside the video, select <strong class="text-white">Control Video</strong> (or press <strong class="text-white">Up</strong>) and click/tap directly on the video with your LG Magic Remote pointer. Use <strong class="text-white">Standby</strong> anytime for a guaranteed 1-click mute &amp; stop!
+                        Move your TV pointer to the <strong class="text-white">top mini bar</strong> (or any top/left/right edge of the screen) anytime to switch channels, toggle fullscreen, or reopen the full menu. When the bar is hidden, the bottom of the video is completely clear so you can click directly on OK.ru&apos;s own pause and rewind controls.
                     </p>
                 </div>
-
-                <div class="flex justify-end">
-                    <button
-                        id="btnCloseGuide"
-                        type="button"
-                        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-base sm:text-lg outline-none focus:ring-4 focus:ring-white focus:scale-105 focus:shadow-[0_0_28px_rgba(244,63,94,0.8)] transition-all duration-200 cursor-pointer"
-                    >
-                        Close Guide (OK / Back)
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Fast 2-Second Fullscreen Cinema Welcome Intro (Allows Stream to Load Behind It) -->
-        <div id="welcomeOverlay" class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#050507] transition-all duration-500 ease-out opacity-100 scale-100">
-            <!-- Ambient OLED Radial Glow -->
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(244,63,94,0.18)_0%,rgba(5,5,7,0)_60%)]"></div>
-
-            <div class="relative z-10 flex flex-col items-center text-center px-6">
-                <p class="text-xs sm:text-base md:text-lg font-semibold uppercase text-rose-400 tracking-[0.3em] mb-3 sm:mb-4 opacity-0 animate-welcomeEyebrow">
-                    Now Presenting
-                </p>
-                <h2 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-zinc-400 drop-shadow-[0_0_35px_rgba(244,63,94,0.35)] opacity-0 animate-welcomeTitle">
-                    Welcome, Stillo Family
-                </h2>
-                <!-- Expanding Cinema Light Bar -->
-                <div class="w-40 sm:w-64 md:w-80 h-[2px] mt-5 sm:mt-7 rounded-full bg-gradient-to-r from-transparent via-rose-500 to-transparent shadow-[0_0_20px_rgba(244,63,94,0.9)] origin-center opacity-0 animate-welcomeLine"></div>
-                <p class="mt-4 sm:mt-5 text-xs sm:text-sm md:text-base font-medium tracking-[0.2em] uppercase text-zinc-400 opacity-0 animate-welcomeSub">
-                    4K Cinema &bull; Starting Playback
-                </p>
-            </div>
-        </div>
-    </main>
-
-    <!-- Application Logic: Spatial D-Pad Navigation, LG webOS KeyCodes, 4K Modes & Fullscreen -->
-    <script>
-        (function () {
-            'use strict';
-
-            // =========================================================================
-            // 1. CONFIGURATION & STATE
-            // =========================================================================
-            const STREAM_URL = 'https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1';
-            const HUD_AUTO_HIDE_MS = 5000;
+<!-- ... existing code ... -->
+            const DEFAULT_CHANNEL_NUMBER = 3;
+            const HUD_AUTO_HIDE_MS = 6500;
             const INTRO_HOLD_MS = 1550; // 1.55s hold + 0.45s fade = ~2.0s total intro
-
-            const ZOOM_MODES = [
-                {
-                    name: 'Fit 16:9',
-                    scaleClass: 'scale-100',
-                    desc: 'Original full frame'
-                },
-                {
-                    name: 'Cinema 108%',
-                    scaleClass: 'scale-[1.08]',
-                    desc: 'Trims thin black bars'
-                },
-                {
-                    name: 'Fill 120%',
-                    scaleClass: 'scale-[1.20]',
-                    desc: 'Fills 4K screen edge-to-edge'
-                }
-            ];
-
-            const PICTURE_MODES = [
-                {
-                    name: 'Original',
-                    filterClasses: ['brightness-100', 'contrast-100', 'saturate-100'],
-                    desc: 'Unprocessed stream output'
-                },
-                {
-                    name: '4K Crisp',
-                    filterClasses: ['brightness-[1.03]', 'contrast-[1.14]', 'saturate-[1.12]'],
-                    desc: 'Boosted clarity and color for lower-res streams'
-                },
-                {
-                    name: 'Cinema Warm',
-                    filterClasses: ['brightness-[0.96]', 'contrast-[1.08]', 'saturate-[1.04]', 'sepia-[0.12]'],
-                    desc: 'Softer warm tone to smooth compression artifacts'
-                },
-                {
-                    name: 'OLED Night',
-                    filterClasses: ['brightness-[0.74]', 'contrast-[1.10]', 'saturate-[0.96]', 'sepia-[0.05]'],
-                    desc: 'Dimmed luminance for dark-room viewing'
-                }
-            ];
-
-            // LG webOS TV Hardware Remote KeyCodes
-            const WEBOS_KEYS = {
-                BACK: 461,
-                RED: 403,
-                GREEN: 404,
-                YELLOW: 405,
-                BLUE: 406,
-                PLAY: 415,
-                PAUSE: 19,
-                PLAY_PAUSE: 179,
-                STOP: 413,
-                REWIND: 412,
-                FAST_FORWARD: 417,
-                INFO: 457
-            };
-
+<!-- ... existing code ... -->
             const state = {
+                currentChannelIndex: CHANNELS.findIndex((c) => c.number === DEFAULT_CHANNEL_NUMBER),
                 hudVisible: true,
                 hudTimer: null,
                 toastTimer: null,
                 welcomeTimer: null,
                 isWelcomeActive: true,
+                isPointerOverHud: false,
+                isHudPinned: false,
                 zoomIndex: 0,
                 pictureIndex: 0,
                 isTheaterFallback: false,
                 isStandby: false,
                 isGuideOpen: false,
                 isLikelyPlaying: true,
-                lastFocusedIndex: 0
+                activeRow: 0, // 0 = Channel Bar, 1 = Playback/Fullscreen Controls
+                lastChannelFocusIndex: 3, // Defaults to #3 button inside channelNavButtons
+                lastControlFocusIndex: 0  // Defaults to 4K Fullscreen button inside controlNavButtons
             };
 
             // =========================================================================
@@ -477,17 +136,36 @@
                 videoFrame: document.getElementById('videoFrame'),
                 welcomeOverlay: document.getElementById('welcomeOverlay'),
                 loadingOverlay: document.getElementById('loadingOverlay'),
+                unsupportedOverlay: document.getElementById('unsupportedOverlay'),
+                unsupportedChannelTag: document.getElementById('unsupportedChannelTag'),
+                btnNextChannelOverlay: document.getElementById('btnNextChannelOverlay'),
                 standbyOverlay: document.getElementById('standbyOverlay'),
+                edgeWakeTop: document.getElementById('edgeWakeTop'),
+                edgeWakeLeft: document.getElementById('edgeWakeLeft'),
+                edgeWakeRight: document.getElementById('edgeWakeRight'),
+                miniHandle: document.getElementById('miniHandle'),
+                miniChannelDot: document.getElementById('miniChannelDot'),
+                miniChannelLabel: document.getElementById('miniChannelLabel'),
+                btnMiniPrev: document.getElementById('btnMiniPrev'),
+                btnMiniMenu: document.getElementById('btnMiniMenu'),
+                btnMiniNext: document.getElementById('btnMiniNext'),
+                btnMiniFs: document.getElementById('btnMiniFs'),
                 hudContainer: document.getElementById('hudContainer'),
+                hudHeader: document.getElementById('hudHeader'),
+                hudFooter: document.getElementById('hudFooter'),
                 guideModal: document.getElementById('guideModal'),
                 tvToast: document.getElementById('tvToast'),
                 tvToastText: document.getElementById('tvToastText'),
                 tvToastDot: document.getElementById('tvToastDot'),
                 tvClock: document.getElementById('tvClock'),
+                channelTitle: document.getElementById('channelTitle'),
+                channelLiveDot: document.getElementById('channelLiveDot'),
                 badgeZoom: document.getElementById('badgeZoom'),
                 badgePicture: document.getElementById('badgePicture'),
                 badgeScreen: document.getElementById('badgeScreen'),
                 labelFullscreen: document.getElementById('labelFullscreen'),
+                btnChPrev: document.getElementById('btnChPrev'),
+                btnChNext: document.getElementById('btnChNext'),
                 btnFullscreen: document.getElementById('btnFullscreen'),
                 btnFocusPlayer: document.getElementById('btnFocusPlayer'),
                 btnRewind: document.getElementById('btnRewind'),
@@ -498,597 +176,197 @@
                 btnRestart: document.getElementById('btnRestart'),
                 btnStandby: document.getElementById('btnStandby'),
                 btnGuide: document.getElementById('btnGuide'),
+                btnPinHud: document.getElementById('btnPinHud'),
+                labelPinHud: document.getElementById('labelPinHud'),
                 btnHideHud: document.getElementById('btnHideHud'),
                 btnCloseGuide: document.getElementById('btnCloseGuide'),
                 btnResumeStandby: document.getElementById('btnResumeStandby')
             };
-
-            // Collect all spatial-navigable HUD buttons in horizontal reading order
-            const navButtons = Array.from(document.querySelectorAll('#hudControls [data-nav="true"]'));
-
-            // =========================================================================
-            // 3. UI UTILITIES (TOAST, CLOCK, AUTO-HIDING HUD)
-            // =========================================================================
-
+<!-- ... existing code ... -->
             /**
-             * Displays a non-intrusive TV-sized status toast at the top center.
-             * @param {string} message - Notification text
-             * @param {string} accentColorClass - Tailwind bg class for indicator dot
-             * @param {number} duration - Display time in ms
-             */
-            function showToast(message, accentColorClass = 'bg-rose-500', duration = 3200) {
-                try {
-                    clearTimeout(state.toastTimer);
-                    dom.tvToastText.textContent = message;
-                    dom.tvToastDot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + accentColorClass;
-                    dom.tvToast.classList.remove('opacity-0', '-translate-y-3');
-                    dom.tvToast.classList.add('opacity-100', 'translate-y-0');
-
-                    state.toastTimer = setTimeout(() => {
-                        dom.tvToast.classList.remove('opacity-100', 'translate-y-0');
-                        dom.tvToast.classList.add('opacity-0', '-translate-y-3');
-                    }, duration);
-                } catch (err) {
-                    console.error('Toast render error:', err);
-                }
-            }
-
-            /**
-             * Updates the top-right 24-hour TV clock.
-             */
-            function updateClock() {
-                try {
-                    const now = new Date();
-                    const hours = String(now.getHours()).padStart(2, '0');
-                    const minutes = String(now.getMinutes()).padStart(2, '0');
-                    dom.tvClock.textContent = hours + ':' + minutes;
-                } catch (err) {
-                    console.error('Clock update error:', err);
-                }
-            }
-
-            /**
-             * Shows the HUD overlay and resets the inactivity auto-hide timer.
-             * @param {boolean} focusControl - Whether to focus the remembered D-pad button
-             */
-            function showHud(focusControl = false) {
-                state.hudVisible = true;
-                dom.hudContainer.classList.remove('opacity-0');
-                dom.hudContainer.classList.add('opacity-100');
-
-                // Ensure interactive bars accept pointer events when visible
-                const bars = dom.hudContainer.querySelectorAll('header, footer');
-                bars.forEach((bar) => {
-                    bar.classList.remove('pointer-events-none');
-                    bar.classList.add('pointer-events-auto');
-                });
-
-                if (focusControl && !state.isGuideOpen && !state.isStandby) {
-                    focusNavButton(state.lastFocusedIndex);
-                }
-
-                resetHudTimer();
-            }
-
-            /**
-             * Smoothly fades out the HUD so the 4K video is 100% unobstructed.
-             */
-            function hideHud() {
-                if (state.isGuideOpen || state.isStandby) return;
-                clearTimeout(state.hudTimer);
-                state.hudVisible = false;
-                dom.hudContainer.classList.remove('opacity-100');
-                dom.hudContainer.classList.add('opacity-0');
-
-                // Prevent hidden bars from intercepting Magic Remote clicks on the iframe
-                const bars = dom.hudContainer.querySelectorAll('header, footer');
-                bars.forEach((bar) => {
-                    bar.classList.remove('pointer-events-auto');
-                    bar.classList.add('pointer-events-none');
-                });
-            }
-
-            /**
-             * Resets the 5-second auto-hide countdown for the HUD.
+             * Resets the inactivity timer that auto-hides the HUD during video playback.
              */
             function resetHudTimer() {
                 clearTimeout(state.hudTimer);
-                if (state.isGuideOpen || state.isStandby) return;
-                state.hudTimer = setTimeout(() => {
-                    hideHud();
+                const current = getCurrentChannel();
+                // Keep HUD visible when hovered, pinned, on an unsupported channel, standby, guide modal, or welcome intro
+                if (state.isPointerOverHud || state.isHudPinned || state.isGuideOpen || state.isStandby || state.isWelcomeActive || !current.url) {
+                    return;
+                }
+                state.hudTimer = setTimeout(function () {
+                    hideHud(false);
                 }, HUD_AUTO_HIDE_MS);
             }
-
+<!-- ... existing code ... -->
             /**
-             * Safely focuses a specific HUD button by index for TV D-pad navigation.
-             * @param {number} index
+             * Shows the floating HUD and hides the compact top mini-bar.
              */
-            function focusNavButton(index) {
-                if (!navButtons.length) return;
-                const wrappedIndex = ((index % navButtons.length) + navButtons.length) % navButtons.length;
-                state.lastFocusedIndex = wrappedIndex;
-                navButtons[wrappedIndex].focus({ preventScroll: true });
-            }
+            function showHud(shouldFocus, targetRow) {
+                state.hudVisible = true;
+                dom.hudContainer.classList.remove('opacity-0');
+                dom.hudContainer.classList.add('opacity-100');
+                dom.hudHeader.classList.remove('hud-hidden-panel');
+                dom.hudFooter.classList.remove('hud-hidden-panel');
+                dom.miniHandle.classList.add('hidden');
 
-            // =========================================================================
-            // 4. FULLSCREEN, ZOOM & 4K PICTURE CONTROLS
-            // =========================================================================
-
-            /**
-             * Checks whether the browser is currently in native fullscreen mode.
-             */
-            function isNativeFullscreen() {
-                return Boolean(
-                    document.fullscreenElement ||
-                    document.webkitFullscreenElement ||
-                    document.mozFullScreenElement ||
-                    document.msFullscreenElement
-                );
-            }
-
-            /**
-             * Updates the Fullscreen button label and top badge to match state.
-             */
-            function syncFullscreenUI() {
-                const active = isNativeFullscreen() || state.isTheaterFallback;
-                dom.labelFullscreen.textContent = active ? 'Exit Fullscreen' : '4K Fullscreen';
-                dom.badgeScreen.textContent = isNativeFullscreen()
-                    ? '4K Fullscreen'
-                    : (state.isTheaterFallback ? 'Theater Fill' : 'Windowed');
-            }
-
-            /**
-             * Toggles true Fullscreen API on the main stage (with graceful webOS/iframe fallback).
-             */
-            async function toggleFullscreen() {
-                try {
-                    if (isNativeFullscreen()) {
-                        if (document.exitFullscreen) {
-                            await document.exitFullscreen();
-                        } else if (document.webkitExitFullscreen) {
-                            document.webkitExitFullscreen();
-                        }
-                        state.isTheaterFallback = false;
-                        syncFullscreenUI();
-                        showToast('Exited Fullscreen', 'bg-zinc-400');
-                        return;
-                    }
-
-                    if (state.isTheaterFallback) {
-                        state.isTheaterFallback = false;
-                        syncFullscreenUI();
-                        showToast('Exited Theater Fill', 'bg-zinc-400');
-                        return;
-                    }
-
-                    // Request native fullscreen on cinemaStage so our custom TV HUD stays available inside fullscreen
-                    const target = dom.cinemaStage;
-                    if (target.requestFullscreen) {
-                        await target.requestFullscreen();
-                        syncFullscreenUI();
-                        showToast('4K Fullscreen Enabled', 'bg-rose-500');
-                    } else if (target.webkitRequestFullscreen) {
-                        target.webkitRequestFullscreen();
-                        syncFullscreenUI();
-                        showToast('4K Fullscreen Enabled', 'bg-rose-500');
+                if (shouldFocus) {
+                    if (targetRow === 1) {
+                        focusRowButton(1, state.lastControlFocusIndex);
                     } else {
-                        throw new Error('Fullscreen API unavailable');
+                        focusActiveChannelButton();
                     }
-                } catch (err) {
-                    // Graceful fallback if embedded preview or browser blocks Fullscreen API
-                    state.isTheaterFallback = true;
-                    syncFullscreenUI();
-                    hideHud();
-                    showToast('Theater Fullscreen Active (Tip: tap player icon for native fullscreen)', 'bg-amber-400', 4200);
+                }
+                resetHudTimer();
+            }
+
+            /**
+             * Hides the floating HUD so the video & OK.ru bottom bar are 100% clickable,
+             * while revealing the compact always-clickable top mini-bar for the TV pointer.
+             */
+            function hideHud(force) {
+                if (state.isHudPinned && !force) {
+                    return;
+                }
+                clearTimeout(state.hudTimer);
+                state.hudVisible = false;
+                state.isPointerOverHud = false;
+                dom.hudContainer.classList.remove('opacity-100');
+                dom.hudContainer.classList.add('opacity-0');
+                dom.hudHeader.classList.add('hud-hidden-panel');
+                dom.hudFooter.classList.add('hud-hidden-panel');
+
+                if (!state.isWelcomeActive && !state.isStandby && !state.isGuideOpen) {
+                    dom.miniHandle.classList.remove('hidden');
                 }
             }
 
             /**
-             * Cycles through 4K Zoom/Aspect presets to crop black bars or fill the display.
+             * Pins or unpins the control bar so it stays visible until manually hidden.
              */
-            function cycleZoomMode() {
-                const prevMode = ZOOM_MODES[state.zoomIndex];
-                dom.videoTransformLayer.classList.remove(prevMode.scaleClass);
-
-                state.zoomIndex = (state.zoomIndex + 1) % ZOOM_MODES.length;
-                const nextMode = ZOOM_MODES[state.zoomIndex];
-                dom.videoTransformLayer.classList.add(nextMode.scaleClass);
-
-                dom.badgeZoom.textContent = nextMode.name;
-                showToast('Zoom: ' + nextMode.name + ' — ' + nextMode.desc, 'bg-emerald-500');
-                resetHudTimer();
+            function togglePinHud() {
+                state.isHudPinned = !state.isHudPinned;
+                if (state.isHudPinned) {
+                    dom.labelPinHud.textContent = 'Pinned';
+                    dom.btnPinHud.classList.remove('bg-zinc-900/80', 'text-zinc-300', 'border-white/10');
+                    dom.btnPinHud.classList.add('bg-emerald-600/90', 'text-white', 'border-emerald-400/50');
+                    clearTimeout(state.hudTimer);
+                    showToast('Control Bar Pinned Open', 'bg-emerald-500');
+                } else {
+                    dom.labelPinHud.textContent = 'Pin Bar';
+                    dom.btnPinHud.classList.remove('bg-emerald-600/90', 'text-white', 'border-emerald-400/50');
+                    dom.btnPinHud.classList.add('bg-zinc-900/80', 'text-zinc-300', 'border-white/10');
+                    showToast('Auto-Hide Re-enabled', 'bg-zinc-400');
+                    resetHudTimer();
+                }
             }
+<!-- ... existing code ... -->
+            function updateChannelUI(channel) {
+                document.title = channel.label;
+                dom.channelTitle.textContent = channel.label;
+                dom.miniChannelLabel.textContent = channel.label;
 
-            /**
-             * Cycles through 4K CSS visual enhancement presets for lower-res streams.
-             */
-            function cyclePictureMode() {
-                const prevMode = PICTURE_MODES[state.pictureIndex];
-                prevMode.filterClasses.forEach((cls) => dom.videoTransformLayer.classList.remove(cls));
-
-                state.pictureIndex = (state.pictureIndex + 1) % PICTURE_MODES.length;
-                const nextMode = PICTURE_MODES[state.pictureIndex];
-                nextMode.filterClasses.forEach((cls) => dom.videoTransformLayer.classList.add(cls));
-
-                dom.badgePicture.textContent = nextMode.name;
-                showToast('Picture: ' + nextMode.name + ' — ' + nextMode.desc, 'bg-amber-400');
-                resetHudTimer();
-            }
-
-            // =========================================================================
-            // 5. PLAYBACK, CROSS-ORIGIN EMBED HANDLING & STANDBY
-            // =========================================================================
-
-            /**
-             * Transfers direct focus to the OK.ru iframe and hides the HUD
-             * so LG Magic Remote pointers or native player keys work seamlessly.
-             */
-            function focusVideoPlayer() {
-                try {
+                if (channel.url) {
+                    dom.channelLiveDot.className = 'w-3.5 h-3.5 rounded-full bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.9)]';
+                    dom.miniChannelDot.className = 'w-2.5 h-2.5 rounded-full bg-white shrink-0';
+                } else {
+                    dom.channelLiveDot.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.8)]';
+                    dom.miniChannelDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0';
+                }
+<!-- ... existing code ... -->
                     if (state.isStandby) {
                         exitStandby();
                     }
-                    hideHud();
+                    hideHud(true);
                     dom.videoFrame.focus();
-                    showToast('Player Focused — Click video or use Magic Remote to Pause/Scrub', 'bg-sky-400', 3800);
-                } catch (err) {
-                    console.error('Focus player error:', err);
-                }
-            }
-
-            /**
-             * Attempts cross-frame postMessage playback control on the OK.ru embed
-             * while guiding the user transparently if third-party iframe security blocks it.
-             * @param {'playPause'|'rewind'|'forward'} action
-             */
-            function sendPlayerCommand(action) {
-                try {
-                    if (state.isStandby) {
-                        exitStandby();
-                        return;
-                    }
-
-                    const win = dom.videoFrame.contentWindow;
-                    if (win) {
-                        // Dispatch standard OK.ru & HTML5 iframe postMessage payload conventions
-                        if (action === 'playPause') {
-                            const method = state.isLikelyPlaying ? 'pause' : 'play';
-                            state.isLikelyPlaying = !state.isLikelyPlaying;
-                            win.postMessage(JSON.stringify({ type: method }), '*');
-                            win.postMessage({ method: method }, '*');
-                            showToast(
-                                (method === 'pause' ? 'Pause' : 'Play') + ' sent — If blocked by OK.ru, press Up or click video',
-                                'bg-sky-400',
-                                3800
-                            );
-                        } else if (action === 'rewind') {
-                            win.postMessage(JSON.stringify({ type: 'seekBy', value: -10 }), '*');
-                            win.postMessage({ method: 'rewind', seconds: 10 }, '*');
-                            showToast('Rewind -10s sent — Or press Up to scrub OK.ru timeline directly', 'bg-sky-400', 3800);
-                        } else if (action === 'forward') {
-                            win.postMessage(JSON.stringify({ type: 'seekBy', value: 10 }), '*');
-                            win.postMessage({ method: 'forward', seconds: 10 }, '*');
-                            showToast('Forward +10s sent — Or press Up to scrub OK.ru timeline directly', 'bg-sky-400', 3800);
-                        }
-                    }
-                    resetHudTimer();
-                } catch (err) {
-                    showToast('Press Up (Control Video) to pause/rewind inside the OK.ru player', 'bg-amber-400', 4000);
-                }
-            }
-
-            /**
-             * Cleanly reloads the OK.ru iframe stream from 0:00 (recovers from buffering or restarts).
-             */
-            function restartStream() {
-                try {
-                    if (state.isStandby) {
-                        exitStandby();
-                        return;
-                    }
-                    dom.loadingOverlay.classList.remove('hidden');
-                    dom.videoFrame.src = 'about:blank';
-
-                    setTimeout(() => {
-                        dom.videoFrame.src = STREAM_URL;
-                        state.isLikelyPlaying = true;
-                        setTimeout(() => {
-                            dom.loadingOverlay.classList.add('hidden');
-                        }, 900);
-                    }, 220);
-
-                    showToast('Restarting Video Stream from 0:00...', 'bg-sky-500');
-                    resetHudTimer();
-                } catch (err) {
-                    console.error('Restart stream error:', err);
-                }
-            }
-
-            /**
-             * Enters OLED Cinema Standby: unloads iframe to guarantee full pause/mute on any remote.
-             */
+                    showToast('Player Focused — Click video to Pause/Scrub, or click top Menu anytime', 'bg-sky-400', 3800);
+<!-- ... existing code ... -->
             function enterStandby() {
                 state.isStandby = true;
                 clearTimeout(state.hudTimer);
                 dom.videoFrame.src = 'about:blank';
+                dom.unsupportedOverlay.classList.add('hidden');
+                dom.miniHandle.classList.add('hidden');
                 dom.standbyOverlay.classList.remove('hidden');
                 dom.hudContainer.classList.add('opacity-0');
+                dom.hudHeader.classList.add('hud-hidden-panel');
+                dom.hudFooter.classList.add('hud-hidden-panel');
                 dom.btnResumeStandby.focus({ preventScroll: true });
-                showToast('Cinema Standby — Audio & Video Halted', 'bg-zinc-400');
+                showToast('Standby — Audio & Video Halted', 'bg-zinc-400');
             }
-
-            /**
-             * Resumes the stream from OLED Cinema Standby.
-             */
-            function exitStandby() {
-                state.isStandby = false;
-                dom.standbyOverlay.classList.add('hidden');
-                dom.videoFrame.src = STREAM_URL;
-                state.isLikelyPlaying = true;
-                showHud(true);
-                showToast('Resuming Stream...', 'bg-rose-500');
-            }
-
-            /**
-             * Opens the 10-foot Remote Control Guide modal.
-             */
+<!-- ... existing code ... -->
             function openGuide() {
                 state.isGuideOpen = true;
                 clearTimeout(state.hudTimer);
+                dom.miniHandle.classList.add('hidden');
                 dom.guideModal.classList.remove('hidden');
                 dom.btnCloseGuide.focus({ preventScroll: true });
             }
-
-            /**
-             * Closes the Remote Control Guide modal and restores HUD focus.
-             */
-            function closeGuide() {
-                state.isGuideOpen = false;
-                dom.guideModal.classList.add('hidden');
-                showHud(true);
-            }
-
-            /**
-             * Smoothly fades out the 2-second fullscreen welcome intro and activates HUD focus.
-             */
-            function dismissWelcome() {
-                if (!state.isWelcomeActive) return;
-                state.isWelcomeActive = false;
-                clearTimeout(state.welcomeTimer);
-
-                dom.welcomeOverlay.classList.remove('opacity-100', 'scale-100');
-                dom.welcomeOverlay.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
-
-                // Focus primary 4K Fullscreen button once revealed
-                focusNavButton(0);
-                resetHudTimer();
-
-                setTimeout(() => {
-                    dom.welcomeOverlay.classList.add('hidden');
-                }, 500);
-            }
-
-            // =========================================================================
-            // 6. LG WEBOS REMOTE & KEYBOARD NAVIGATION ENGINE
-            // =========================================================================
-
-            function handleKeyDown(event) {
-                const key = event.key;
-                const code = event.keyCode || event.which;
-
-                // 0. Allow any remote key to immediately skip the welcome intro if desired
-                if (state.isWelcomeActive) {
-                    event.preventDefault();
-                    dismissWelcome();
-                    return;
-                }
-
-                // 1. If Remote Guide modal is open, trap Back/Escape/Enter cleanly
-                if (state.isGuideOpen) {
-                    if (key === 'Escape' || code === WEBOS_KEYS.BACK || key === 'Enter' || key === ' ' || key === 'h' || key === 'H' || key === 'i' || key === 'I') {
-                        event.preventDefault();
-                        closeGuide();
-                    }
-                    return;
-                }
-
-                // 2. If in OLED Standby mode, allow OK/Enter/Play/Back to resume
-                if (state.isStandby) {
-                    if (key === 'Enter' || key === ' ' || code === WEBOS_KEYS.PLAY || code === WEBOS_KEYS.PLAY_PAUSE || key === 'Escape' || code === WEBOS_KEYS.BACK) {
-                        event.preventDefault();
-                        exitStandby();
-                    }
-                    return;
-                }
-
-                // 3. Dedicated LG webOS Color Buttons & Keyboard Shortcuts (Work whether HUD is visible or hidden)
-                if (code === WEBOS_KEYS.RED || key === 'f' || key === 'F') {
-                    event.preventDefault();
-                    toggleFullscreen();
-                    return;
-                }
-                if (code === WEBOS_KEYS.GREEN || key === 'z' || key === 'Z') {
-                    event.preventDefault();
-                    showHud(false);
-                    cycleZoomMode();
-                    return;
-                }
-                if (code === WEBOS_KEYS.YELLOW || key === 'p' || key === 'P') {
-                    event.preventDefault();
-                    showHud(false);
-                    cyclePictureMode();
-                    return;
-                }
-                if (code === WEBOS_KEYS.BLUE || key === 'r' || key === 'R') {
-                    event.preventDefault();
-                    showHud(false);
-                    restartStream();
-                    return;
-                }
-                if (code === WEBOS_KEYS.INFO || key === 'i' || key === 'I' || key === '?') {
-                    event.preventDefault();
-                    openGuide();
-                    return;
-                }
+<!-- ... existing code ... -->
                 if (key === 'h' || key === 'H') {
                     event.preventDefault();
                     if (state.hudVisible) {
-                        hideHud();
+                        hideHud(true);
                     } else {
-                        showHud(true);
+                        showHud(true, 0);
                     }
                     return;
                 }
-
-                // 4. Hardware TV Media Keys (Play, Pause, Rewind, Fast Forward, Stop)
-                if (code === WEBOS_KEYS.PLAY || code === WEBOS_KEYS.PAUSE || code === WEBOS_KEYS.PLAY_PAUSE) {
-                    event.preventDefault();
-                    sendPlayerCommand('playPause');
-                    return;
-                }
-                if (code === WEBOS_KEYS.REWIND) {
-                    event.preventDefault();
-                    sendPlayerCommand('rewind');
-                    return;
-                }
-                if (code === WEBOS_KEYS.FAST_FORWARD) {
-                    event.preventDefault();
-                    sendPlayerCommand('forward');
-                    return;
-                }
-                if (code === WEBOS_KEYS.STOP) {
-                    event.preventDefault();
-                    enterStandby();
-                    return;
-                }
-
-                // 5. Back / Escape Key Handling
-                if (code === WEBOS_KEYS.BACK || key === 'Escape') {
-                    if (isNativeFullscreen() || state.isTheaterFallback) {
+<!-- ... existing code ... -->
+                    } else if (state.hudVisible && getCurrentChannel().url) {
                         event.preventDefault();
-                        toggleFullscreen();
-                    } else if (state.hudVisible) {
-                        event.preventDefault();
-                        hideHud();
+                        hideHud(true);
                     } else {
                         event.preventDefault();
-                        showHud(true);
+                        showHud(true, 0);
                     }
-                    return;
-                }
-
-                // 6. D-Pad Spatial Navigation (ArrowLeft, ArrowRight, ArrowUp, ArrowDown)
-                if (key === 'ArrowDown') {
-                    event.preventDefault();
-                    showHud(true);
-                    return;
-                }
-
-                if (key === 'ArrowUp') {
-                    event.preventDefault();
-                    focusVideoPlayer();
-                    return;
-                }
-
-                if (key === 'ArrowRight') {
-                    event.preventDefault();
-                    if (!state.hudVisible) {
-                        showHud(true);
-                    } else {
-                        const currentIndex = navButtons.indexOf(document.activeElement);
-                        const nextIndex = currentIndex === -1 ? state.lastFocusedIndex : currentIndex + 1;
-                        focusNavButton(nextIndex);
-                        resetHudTimer();
-                    }
-                    return;
-                }
-
-                if (key === 'ArrowLeft') {
-                    event.preventDefault();
-                    if (!state.hudVisible) {
-                        showHud(true);
-                    } else {
-                        const currentIndex = navButtons.indexOf(document.activeElement);
-                        const prevIndex = currentIndex === -1 ? state.lastFocusedIndex : currentIndex - 1;
-                        focusNavButton(prevIndex);
-                        resetHudTimer();
-                    }
-                    return;
-                }
-
-                // 7. Wake HUD on Space if HUD is hidden (or Space triggers Play/Pause if not focused on a button)
-                if (key === ' ' && !navButtons.includes(document.activeElement)) {
-                    event.preventDefault();
-                    sendPlayerCommand('playPause');
-                }
-            }
-
-            // =========================================================================
-            // 7. EVENT LISTENERS & INITIALIZATION
-            // =========================================================================
-            function bindEvents() {
-                // Button Click Handlers
-                dom.btnFullscreen.addEventListener('click', toggleFullscreen);
-                dom.btnFocusPlayer.addEventListener('click', focusVideoPlayer);
-                dom.btnRewind.addEventListener('click', () => sendPlayerCommand('rewind'));
-                dom.btnPlayPause.addEventListener('click', () => sendPlayerCommand('playPause'));
-                dom.btnForward.addEventListener('click', () => sendPlayerCommand('forward'));
-                dom.btnZoom.addEventListener('click', cycleZoomMode);
-                dom.btnPicture.addEventListener('click', cyclePictureMode);
+<!-- ... existing code ... -->
                 dom.btnRestart.addEventListener('click', restartStream);
                 dom.btnStandby.addEventListener('click', enterStandby);
                 dom.btnGuide.addEventListener('click', openGuide);
-                dom.btnHideHud.addEventListener('click', hideHud);
+                dom.btnPinHud.addEventListener('click', togglePinHud);
+                dom.btnHideHud.addEventListener('click', function () {
+                    hideHud(true);
+                });
                 dom.btnCloseGuide.addEventListener('click', closeGuide);
                 dom.btnResumeStandby.addEventListener('click', exitStandby);
                 dom.welcomeOverlay.addEventListener('click', dismissWelcome);
 
-                // Remember last focused button for effortless D-pad re-entry
-                navButtons.forEach((btn, idx) => {
-                    btn.addEventListener('focus', () => {
-                        state.lastFocusedIndex = idx;
-                        resetHudTimer();
-                    });
+                // Always-Accessible Top Mini Bar Click Handlers (Built for LG TV Pointer)
+                dom.btnMiniPrev.addEventListener('click', function () {
+                    stepChannel(-1, { focusBar: false, focusOverlayButton: true });
                 });
+                dom.btnMiniNext.addEventListener('click', function () {
+                    stepChannel(1, { focusBar: false, focusOverlayButton: true });
+                });
+                dom.btnMiniMenu.addEventListener('click', function () {
+                    showHud(false);
+                });
+                dom.btnMiniFs.addEventListener('click', toggleFullscreen);
 
-                // Keyboard & LG webOS Remote Listener
-                window.addEventListener('keydown', handleKeyDown);
-
-                // Wake HUD smoothly on LG Magic Remote pointer movement or touch
-                let pointerThrottle = 0;
-                const onPointerActivity = () => {
-                    const now = Date.now();
-                    if (now - pointerThrottle < 250) return;
-                    pointerThrottle = now;
-                    if (!state.isGuideOpen && !state.isStandby && !state.isWelcomeActive) {
+                // Edge Hover/Click Wake Sensors (Sit Above Iframe So TV Cursor Always Reaches Them)
+                const wakeFromEdge = function () {
+                    if (!state.hudVisible && !state.isGuideOpen && !state.isStandby && !state.isWelcomeActive) {
                         showHud(false);
                     }
                 };
-                window.addEventListener('mousemove', onPointerActivity, { passive: true });
-                window.addEventListener('touchstart', onPointerActivity, { passive: true });
+                dom.edgeWakeTop.addEventListener('mouseenter', wakeFromEdge);
+                dom.edgeWakeTop.addEventListener('click', wakeFromEdge);
+                dom.edgeWakeLeft.addEventListener('mouseenter', wakeFromEdge);
+                dom.edgeWakeLeft.addEventListener('click', wakeFromEdge);
+                dom.edgeWakeRight.addEventListener('mouseenter', wakeFromEdge);
+                dom.edgeWakeRight.addEventListener('click', wakeFromEdge);
 
-                // Fullscreen change state sync (standard + webkit for webOS)
-                document.addEventListener('fullscreenchange', syncFullscreenUI);
-                document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
-            }
-
-            function init() {
-                updateClock();
-                setInterval(updateClock, 15000);
-                bindEvents();
-                syncFullscreenUI();
-
-                // Hold welcome intro briefly while the OK.ru stream buffers, then fade out cleanly (~2s total)
-                state.welcomeTimer = setTimeout(dismissWelcome, INTRO_HOLD_MS);
-            }
-
-            // Initialize immediately when DOM is ready so the 2s intro doesn't stall waiting for external iframe assets
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', init);
-            } else {
-                init();
-            }
-        })();
-    </script>
-</body>
-</html>
+                // Keep Full HUD Open While TV Pointer Is Hovering Over Top or Bottom Bar
+                const onHudEnter = function () {
+                    state.isPointerOverHud = true;
+                    clearTimeout(state.hudTimer);
+                };
+                const onHudLeave = function () {
+                    state.isPointerOverHud = false;
+                    resetHudTimer();
+                };
+                dom.hudHeader.addEventListener('mouseenter', onHudEnter);
+                dom.hudHeader.addEventListener('mouseleave', onHudLeave);
+                dom.hudFooter.addEventListener('mouseenter', onHudEnter);
+                dom.hudFooter.addEventListener('mouseleave', onHudLeave);
+<!-- ... existing code ... -->
