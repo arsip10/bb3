@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>#3</title>
+    <title>#1</title>
     <!-- Tailwind CSS CDN (with complete native CSS fallback below for older webOS TV browsers) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -510,18 +510,18 @@
         <div id="welcomeOverlay" role="dialog" aria-label="Welcome">
             <div class="welcome-title">Welcome, Stillo Family</div>
             <div class="welcome-bar"></div>
-            <div class="welcome-sub">Loading #3</div>
+            <div class="welcome-sub">Loading #1</div>
         </div>
 
         <!-- Subtle Loading Spinner Overlay -->
         <div id="loadingOverlay" class="tv-overlay hidden">
             <div class="tv-spinner"></div>
-            <div id="loadingText" style="font-size: 1.35rem; font-weight: 700; color: #e4e4e7;">Loading #3...</div>
+            <div id="loadingText" style="font-size: 1.35rem; font-weight: 700; color: #e4e4e7;">Loading #1...</div>
         </div>
 
-        <!-- Unsupported Channel Fullscreen Notice (#1 and #2) -->
+        <!-- Unsupported Channel Fullscreen Notice (#3 and #4) -->
         <div id="unsupportedOverlay" class="tv-overlay hidden">
-            <div id="unsupportedChannelTag" style="font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; color: #fbbf24; margin-bottom: 12px;">#1</div>
+            <div id="unsupportedChannelTag" style="font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; color: #fbbf24; margin-bottom: 12px;">#3</div>
             <div style="font-size: clamp(2.4rem, 5.8vw, 5.2rem); font-weight: 900; color: #ffffff; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 16px;">
                 Not Supported
             </div>
@@ -533,7 +533,7 @@
                     Move to Next Channel &rarr;
                 </button>
                 <button id="btnJumpLiveOverlay" type="button" class="tv-btn" style="padding: 16px 28px; font-size: 1.2rem;">
-                    Watch #3 Now
+                    Watch #1 Now
                 </button>
             </div>
         </div>
@@ -566,7 +566,7 @@
                 <button id="btnMiniPrev" type="button" class="mini-btn" title="Previous Channel">&lsaquo; CH &minus;</button>
                 <button id="btnMiniMenu" type="button" class="mini-btn mini-btn-accent" title="Open Channels and Controls">
                     <span id="miniChannelDot" class="live-dot" style="background:#ffffff; width:9px; height:9px;"></span>
-                    <span id="miniChannelLabel">#3</span>
+                    <span id="miniChannelLabel">#1</span>
                     <span style="opacity:0.9;">&bull; Menu</span>
                 </button>
                 <button id="btnMiniNext" type="button" class="mini-btn" title="Next Channel">CH + &rsaquo;</button>
@@ -584,7 +584,7 @@
             <header id="hudHeader">
                 <div style="display:flex; align-items:center; gap:14px;">
                     <span id="channelLiveDot" class="live-dot dot-live"></span>
-                    <span id="channelTitle" style="font-size: clamp(1.8rem, 3vw, 2.75rem); font-weight: 900; letter-spacing: -0.02em;">#3</span>
+                    <span id="channelTitle" style="font-size: clamp(1.8rem, 3vw, 2.75rem); font-weight: 900; letter-spacing: -0.02em;">#1</span>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
                     <span id="badgeZoom" class="status-badge">16:9 Fit</span>
@@ -599,9 +599,9 @@
                 <!-- Row 1: Effortless Channel Switcher -->
                 <div class="dock-row" id="channelRow">
                     <button id="btnChPrev" data-row="0" type="button" class="tv-btn">&lsaquo; CH &minus;</button>
-                    <button id="btnCh1" data-row="0" data-channel="1" type="button" class="tv-btn tv-btn-channel">#1</button>
+                    <button id="btnCh1" data-row="0" data-channel="1" type="button" class="tv-btn tv-btn-channel tv-btn-channel-active">#1</button>
                     <button id="btnCh2" data-row="0" data-channel="2" type="button" class="tv-btn tv-btn-channel">#2</button>
-                    <button id="btnCh3" data-row="0" data-channel="3" type="button" class="tv-btn tv-btn-channel tv-btn-channel-active">#3</button>
+                    <button id="btnCh3" data-row="0" data-channel="3" type="button" class="tv-btn tv-btn-channel">#3</button>
                     <button id="btnCh4" data-row="0" data-channel="4" type="button" class="tv-btn tv-btn-channel">#4</button>
                     <button id="btnChNext" data-row="0" type="button" class="tv-btn">CH + &rsaquo;</button>
                 </div>
@@ -684,10 +684,10 @@
 
             // 1. CHANNEL & DISPLAY PRESETS
             var CHANNELS = [
-                { number: 1, label: '#1', url: null },
-                { number: 2, label: '#2', url: null },
-                { number: 3, label: '#3', url: 'https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1' },
-                { number: 4, label: '#4', url: 'https://ok.ru/videoembed/17149759921907?nochat=1&autoplay=1' }
+                { number: 1, label: '#1', url: 'https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1' },
+                { number: 2, label: '#2', url: 'https://ok.ru/videoembed/17149759921907?nochat=1&autoplay=1' },
+                { number: 3, label: '#3', url: null },
+                { number: 4, label: '#4', url: null }
             ];
 
             var ZOOM_MODES = [
@@ -708,7 +708,7 @@
 
             // 2. APPLICATION STATE
             var state = {
-                currentChannelIndex: 2, // Starts on #3
+                currentChannelIndex: 0, // Starts on #1
                 hudVisible: true,
                 hudTimer: null,
                 toastTimer: null,
@@ -909,25 +909,23 @@
 
             function selectChannelByIndex(index, silent) {
                 var total = CHANNELS.length;
-                var normalized = ((index % total) + total) % total;
-                state.currentChannelIndex = normalized;
-                var channel = CHANNELS[normalized];
+                state.currentChannelIndex = ((index % total) + total) % total;
+                var channel = getCurrentChannel();
 
                 if (state.isStandby) {
                     state.isStandby = false;
                     dom.standbyOverlay.classList.add('hidden');
                 }
 
-                updateChannelUI(channel);
                 clearTimeout(state.loadTimer);
+                updateChannelUI(channel);
 
                 if (channel.url) {
                     dom.unsupportedOverlay.classList.add('hidden');
                     dom.loadingText.textContent = 'Loading ' + channel.label + '...';
                     dom.loadingOverlay.classList.remove('hidden');
-
-                    // Force fresh load
                     dom.videoFrame.src = channel.url;
+
                     state.loadTimer = setTimeout(function () {
                         dom.loadingOverlay.classList.add('hidden');
                     }, 2200);
@@ -937,7 +935,7 @@
                     }
                     resetHudTimer();
                 } else {
-                    // Unsupported channel (#1 and #2 for now)
+                    // Unsupported channel (#3 and #4 for now)
                     dom.loadingOverlay.classList.add('hidden');
                     dom.videoFrame.src = 'about:blank';
                     dom.unsupportedChannelTag.textContent = channel.label;
@@ -1049,7 +1047,7 @@
             function sendPlayerCommand(cmdName, toastLabel) {
                 var ch = getCurrentChannel();
                 if (!ch.url) {
-                    showToast('Switch to #3 or #4 to play video', 'dot-warn');
+                    showToast('Switch to #1 or #2 to play video', 'dot-warn');
                     return;
                 }
                 try {
@@ -1221,7 +1219,7 @@
 
                 // Unsupported Overlay Buttons
                 dom.btnNextChannelOverlay.addEventListener('click', function () { stepChannel(1); });
-                dom.btnJumpLiveOverlay.addEventListener('click', function () { selectChannelByIndex(2, false); });
+                dom.btnJumpLiveOverlay.addEventListener('click', function () { selectChannelByIndex(0, false); });
 
                 // Control Dock Buttons
                 dom.btnFullscreen.addEventListener('click', toggleFullscreen);
