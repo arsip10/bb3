@@ -3,622 +3,1223 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>webOS 4K Cinema Player</title>
-    <!-- Inter Font for Crisp 10-Foot TV Legibility -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
+    <title>#1</title>
+    <!-- Tailwind CSS CDN (with complete native CSS fallback below for older webOS TV browsers) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                    keyframes: {
-                        welcomeEyebrow: {
-                            '0%': { opacity: '0', transform: 'translateY(10px)', letterSpacing: '0.45em' },
-                            '100%': { opacity: '1', transform: 'translateY(0)', letterSpacing: '0.3em' }
-                        },
-                        welcomeTitle: {
-                            '0%': { opacity: '0', transform: 'translateY(18px) scale(0.96)', letterSpacing: '0.12em', filter: 'blur(8px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)', letterSpacing: '-0.02em', filter: 'blur(0px)' }
-                        },
-                        welcomeLine: {
-                            '0%': { opacity: '0', transform: 'scaleX(0)' },
-                            '100%': { opacity: '1', transform: 'scaleX(1)' }
-                        },
-                        welcomeSub: {
-                            '0%': { opacity: '0', transform: 'translateY(8px)' },
-                            '100%': { opacity: '0.75', transform: 'translateY(0)' }
-                        }
-                    },
-                    animation: {
-                        welcomeEyebrow: 'welcomeEyebrow 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards',
-                        welcomeTitle: 'welcomeTitle 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards',
-                        welcomeLine: 'welcomeLine 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards',
-                        welcomeSub: 'welcomeSub 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards'
-                    }
-                }
+    <style>
+        /* =====================================================================
+           CORE OLED TV STYLES & WEBOS FALLBACKS
+           Ensures crisp 4K TV styling even if external CDNs are slow or blocked
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050507;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Cinema Stage */
+        #cinemaStage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background-color: #050507;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #videoTransformLayer {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.35s ease, filter 0.35s ease;
+        }
+
+        #videoFrame {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background-color: #000000;
+            display: block;
+        }
+
+        /* Fullscreen Welcome Intro (2s max) */
+        #welcomeOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #18101c 0%, #050507 72%);
+            transition: opacity 0.45s ease;
+            cursor: pointer;
+            padding: 24px;
+            text-align: center;
+        }
+
+        #welcomeOverlay.welcome-fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes welcomeTitleAnim {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(14px);
+                letter-spacing: 0.2em;
             }
-        };
-    </script>
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                letter-spacing: 0.04em;
+            }
+        }
+
+        @keyframes welcomeBarAnim {
+            0% {
+                opacity: 0;
+                transform: scaleX(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        @keyframes welcomeSubAnim {
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            100% {
+                opacity: 0.75;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-title {
+            font-size: clamp(2rem, 5.5vw, 5.2rem);
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 6px 36px rgba(225, 29, 72, 0.45);
+            animation: welcomeTitleAnim 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .welcome-bar {
+            width: min(360px, 60vw);
+            height: 4px;
+            margin-top: 22px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #f43f5e, #ffffff, #f43f5e, transparent);
+            transform-origin: center;
+            animation: welcomeBarAnim 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+        }
+
+        .welcome-sub {
+            margin-top: 16px;
+            font-size: clamp(0.95rem, 1.5vw, 1.35rem);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #d4d4d8;
+            animation: welcomeSubAnim 0.6s ease 0.45s both;
+        }
+
+        /* Overlays (Unsupported Channel, Loading, Standby, Guide Modal) */
+        .tv-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 32px;
+        }
+
+        #loadingOverlay {
+            z-index: 20;
+            background: rgba(5, 5, 7, 0.82);
+            pointer-events: none;
+        }
+
+        @keyframes tvSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tv-spinner {
+            width: 54px;
+            height: 54px;
+            border: 4px solid rgba(255, 255, 255, 0.16);
+            border-top-color: #f43f5e;
+            border-radius: 50%;
+            animation: tvSpin 0.85s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        #unsupportedOverlay {
+            z-index: 25;
+            background: radial-gradient(circle at center, #14141b 0%, #050507 75%);
+        }
+
+        #standbyOverlay {
+            z-index: 60;
+            background: #030305;
+        }
+
+        #guideModal {
+            z-index: 75;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+        }
+
+        .guide-card {
+            width: 100%;
+            max-width: 780px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #111116;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 24px;
+            padding: 28px 32px;
+            text-align: left;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Toast Notification */
+        #tvToast {
+            position: fixed;
+            top: 84px;
+            left: 50%;
+            transform: translate(-50%, -12px);
+            z-index: 80;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            max-width: 90vw;
+        }
+
+        #tvToast.toast-visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .toast-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(12, 12, 16, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Edge Pointer Wake Zones (Above Iframe, Bottom Kept Clear for OK.ru Controls) */
+        .edge-wake {
+            position: fixed;
+            z-index: 35;
+            pointer-events: auto;
+        }
+        #edgeWakeTop { top: 0; left: 0; right: 0; height: 22px; }
+        #edgeWakeLeft { top: 56px; bottom: 120px; left: 0; width: 22px; }
+        #edgeWakeRight { top: 56px; bottom: 120px; right: 0; width: 22px; }
+
+        /* Always-Accessible Compact Top Mini-Bar (Built for LG TV Mouse Pointer) */
+        #miniHandle {
+            position: fixed;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.84);
+            transform-origin: top center;
+            z-index: 45;
+            pointer-events: auto;
+            opacity: 0.18;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        #miniHandle:hover,
+        #miniHandle:focus-within {
+            opacity: 0.98;
+            transform: translateX(-50%) scale(1.06);
+        }
+
+        .mini-pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 6px;
+            border-radius: 12px;
+            background: rgba(10, 10, 14, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(8px);
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #miniHandle:hover .mini-pill,
+        #miniHandle:focus-within .mini-pill {
+            background: rgba(12, 12, 16, 0.92);
+            border-color: rgba(255, 255, 255, 0.26);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+        }
+
+        .mini-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 0;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+
+        .mini-btn .btn-icon {
+            width: 15px;
+            height: 15px;
+        }
+
+        .mini-btn:hover,
+        .mini-btn:focus {
+            background: #ffffff;
+            color: #000000;
+            outline: 2px solid #f43f5e;
+            transform: scale(1.04);
+        }
+
+        .mini-btn-accent {
+            background: rgba(225, 29, 72, 0.6);
+            color: #ffffff;
+        }
+
+        #miniHandle:hover .mini-btn-accent,
+        #miniHandle:focus-within .mini-btn-accent {
+            background: #e11d48;
+        }
+
+        /* Full 10-Foot HUD Container */
+        #hudContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+            opacity: 1;
+        }
+
+        #hudContainer.hud-faded {
+            opacity: 0;
+        }
+
+        #hudHeader {
+            pointer-events: auto;
+            width: 100%;
+            padding: 20px 32px 36px 32px;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.55) 65%, transparent);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        #hudFooter {
+            pointer-events: auto;
+            width: 100%;
+            padding: 44px 24px 24px 24px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.96), rgba(0, 0, 0, 0.84) 72%, transparent);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Guarantees Hidden HUD Never Blocks Clicks on OK.ru Controls Beneath */
+        .hud-hidden-panel {
+            pointer-events: none !important;
+            visibility: hidden !important;
+        }
+
+        /* Channel & Control Rows */
+        .dock-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* 10-Foot TV Buttons */
+        .tv-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(28, 28, 34, 0.9);
+            color: #f4f4f5;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .tv-btn:hover,
+        .tv-btn:focus {
+            background: #ffffff;
+            color: #050507;
+            transform: scale(1.06);
+            box-shadow: 0 0 0 4px #f43f5e, 0 0 28px rgba(255, 255, 255, 0.45);
+        }
+
+        .tv-btn-primary {
+            background: #e11d48;
+            border-color: rgba(251, 113, 133, 0.5);
+            color: #ffffff;
+        }
+
+        .tv-btn-channel {
+            min-width: 82px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            padding: 13px 22px;
+        }
+
+        .tv-btn-channel-active {
+            background: #e11d48;
+            border-color: #fda4af;
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(225, 29, 72, 0.55);
+        }
+
+        .tv-btn-pinned {
+            background: #059669;
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e4e4e7;
+        }
+
+        .live-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .dot-live {
+            background: #f43f5e;
+            box-shadow: 0 0 12px rgba(244, 63, 94, 0.9);
+        }
+
+        .dot-warn {
+            background: #fbbf24;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+        }
+
+        .dot-ok {
+            background: #34d399;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.85);
+        }
+
+        .dot-info {
+            background: #38bdf8;
+        }
+
+        .btn-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* =====================================================================
+           PHONE-ONLY SIMPLIFIED MODE (CHANNELS + FULLSCREEN + CAST TO TV)
+           Hidden on TVs and desktops so the webOS TV interface stays untouched
+           ===================================================================== */
+        #mobileHeader,
+        #mobileControls,
+        #btnExitImmersive {
+            display: none;
+        }
+
+        #castModal {
+            z-index: 85;
+            background: rgba(0, 0, 0, 0.86);
+            backdrop-filter: blur(12px);
+        }
+
+        .cast-card {
+            width: 100%;
+            max-width: 440px;
+            background: #111116;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 22px;
+            padding: 22px;
+            text-align: left;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+        }
+
+        .cast-action-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .cast-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .cast-action-primary {
+            background: #e11d48;
+            border-color: rgba(251, 113, 133, 0.5);
+        }
+
+        /* Phone Portrait & Small Screens (Does Not Affect 720p/1080p/4K TVs) */
+        @media (max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+            #hudContainer,
+            #miniHandle,
+            .edge-wake {
+                display: none !important;
+            }
+
+            #cinemaStage {
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: stretch;
+                height: 100vh;
+                height: 100dvh;
+                background: #050507;
+            }
+
+            #mobileHeader {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 16px;
+                background: #09090d;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                flex-shrink: 0;
+                z-index: 30;
+            }
+
+            #videoTransformLayer {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 9;
+                max-height: 52dvh;
+                flex-shrink: 0;
+                background: #000000;
+            }
+
+            #mobileControls {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 16px;
+                flex: 1;
+                padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px)) 16px;
+                background: linear-gradient(180deg, #0b0b10 0%, #050507 100%);
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+                z-index: 50;
+                overflow-y: auto;
+            }
+
+            .mobile-section-label {
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.12em;
+                color: #a1a1aa;
+                margin-bottom: 10px;
+            }
+
+            .mobile-channel-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+            }
+
+            .mobile-ch-btn {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 16px 8px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: rgba(28, 28, 36, 0.92);
+                color: #f4f4f5;
+                font-size: 1.2rem;
+                font-weight: 800;
+                cursor: pointer;
+                transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            }
+
+            .mobile-ch-btn:active {
+                transform: scale(0.96);
+            }
+
+            .mobile-ch-btn.mobile-ch-active {
+                background: #e11d48;
+                border-color: #fda4af;
+                color: #ffffff;
+                box-shadow: 0 0 22px rgba(225, 29, 72, 0.5);
+            }
+
+            .mobile-ch-btn.mobile-ch-dim {
+                opacity: 0.65;
+            }
+
+            .mobile-actions-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .mobile-action-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 16px 14px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                background: rgba(28, 28, 36, 0.95);
+                color: #ffffff;
+                font-size: 1rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: transform 0.15s ease, background-color 0.15s ease;
+            }
+
+            .mobile-action-btn:active {
+                transform: scale(0.97);
+            }
+
+            .mobile-action-cast {
+                background: rgba(225, 29, 72, 0.2);
+                border-color: rgba(244, 63, 94, 0.55);
+                color: #ffe4e6;
+            }
+
+            .mobile-hint {
+                font-size: 0.82rem;
+                color: #71717a;
+                text-align: center;
+                line-height: 1.45;
+            }
+
+            #unsupportedOverlay {
+                justify-content: flex-start;
+                padding-top: 96px;
+            }
+
+            #tvToast {
+                top: 16px;
+            }
+
+            /* Immersive Fullscreen Fallback (for iPhone Safari) */
+            body.mobile-immersive #mobileHeader,
+            body.mobile-immersive #mobileControls {
+                display: none !important;
+            }
+
+            body.mobile-immersive #videoTransformLayer {
+                flex: 1;
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+                max-height: none;
+                aspect-ratio: auto;
+            }
+
+            body.mobile-immersive #btnExitImmersive {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                position: fixed;
+                top: 10px;
+                left: 10px;
+                z-index: 65;
+                padding: 8px 12px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                background: rgba(10, 10, 14, 0.65);
+                color: #ffffff;
+                font-size: 0.82rem;
+                font-weight: 700;
+                backdrop-filter: blur(8px);
+                cursor: pointer;
+            }
+        }
+
+        /* Phone Landscape: Video Fills Screen + Slim Right Rail (Unobstructed Video Controls) */
+        @media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+            #cinemaStage {
+                flex-direction: row;
+            }
+
+            #mobileHeader {
+                display: none !important;
+            }
+
+            #videoTransformLayer {
+                flex: 1;
+                width: auto;
+                height: 100vh;
+                height: 100dvh;
+                max-height: none;
+                aspect-ratio: auto;
+            }
+
+            #mobileControls {
+                flex: 0 0 86px;
+                width: 86px;
+                padding: 10px 8px;
+                gap: 8px;
+                border-top: 0;
+                border-left: 1px solid rgba(255, 255, 255, 0.1);
+                justify-content: center;
+            }
+
+            .mobile-section-label,
+            .mobile-hint {
+                display: none;
+            }
+
+            .mobile-channel-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+
+            .mobile-ch-btn {
+                padding: 10px 4px;
+                font-size: 0.92rem;
+                border-radius: 10px;
+            }
+
+            .mobile-actions-row {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .mobile-action-btn {
+                padding: 10px 6px;
+                font-size: 0.72rem;
+                border-radius: 10px;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            #unsupportedOverlay {
+                justify-content: center;
+                padding: 20px 104px 20px 20px;
+            }
+        }
+    </style>
 </head>
-<body class="bg-[#050507] text-white font-sans overflow-hidden select-none h-screen w-screen antialiased">
+<body>
+    <div id="cinemaStage">
+        <!-- Minimal Phone Top Bar (Visible on Mobile Portrait Only) -->
+        <div id="mobileHeader">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span id="mobileLiveDot" class="live-dot dot-live"></span>
+                <span id="mobileActiveChannel" style="font-size:1.35rem; font-weight:900; letter-spacing:-0.02em;">#1</span>
+            </div>
+            <span style="font-size:0.8rem; font-weight:600; color:#a1a1aa;">Tap video for native player bar</span>
+        </div>
 
-    <!-- Main Fullscreen-Capable Cinema Stage -->
-    <main id="cinemaStage" class="relative w-full h-full flex items-center justify-center bg-black overflow-hidden">
-
-        <!-- Video Container with Dynamic 4K Zoom & Picture Filters -->
-        <div id="videoTransformLayer" class="relative w-full h-full flex items-center justify-center transition-all duration-500 ease-out scale-100 brightness-100 contrast-100 saturate-100">
-            <!-- Embedded OK.ru Video Iframe -->
+        <!-- Transform Layer for Zoom & 4K Picture Filters -->
+        <div id="videoTransformLayer">
             <iframe
                 id="videoFrame"
                 src="https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1"
-                title="OK.ru Embedded Video Stream"
-                class="w-full h-full border-0 bg-black"
                 frameborder="0"
-                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                x-webkit-airplay="allow"
+                allow="autoplay; fullscreen; encrypted-media; picture-in-picture; airplay; presentation; remote-playback"
                 allowfullscreen
-            ></iframe>
+                webkitallowfullscreen
+                mozallowfullscreen>
+            </iframe>
         </div>
 
-        <!-- Subtle Loading Overlay (Visible Briefly on Restart/Reload) -->
-        <div id="loadingOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/90 backdrop-blur-sm pointer-events-none transition-opacity duration-300">
-            <div class="w-14 h-14 rounded-full border-4 border-white/20 border-t-rose-500 animate-spin mb-4"></div>
-            <p class="text-xl sm:text-2xl font-semibold tracking-wide text-white/90">Reloading Video Stream...</p>
+        <!-- Exit Button for Phone Immersive Fullscreen Fallback -->
+        <button id="btnExitImmersive" type="button">&lsaquo; Controls</button>
+
+        <!-- Phone-Only Minimal Control Panel (Channels + Fullscreen + Cast to TV) -->
+        <section id="mobileControls" aria-label="Phone Controls">
+            <div>
+                <div class="mobile-section-label">Channels</div>
+                <div class="mobile-channel-grid">
+                    <button id="btnMobCh1" type="button" class="mobile-ch-btn mobile-ch-active">#1</button>
+                    <button id="btnMobCh2" type="button" class="mobile-ch-btn">#2</button>
+                    <button id="btnMobCh3" type="button" class="mobile-ch-btn mobile-ch-dim">#3</button>
+                    <button id="btnMobCh4" type="button" class="mobile-ch-btn mobile-ch-dim">#4</button>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div class="mobile-actions-row">
+                    <button id="btnMobileFs" type="button" class="mobile-action-btn">
+                        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
+                        </svg>
+                        <span id="labelMobileFs">Fullscreen</span>
+                    </button>
+
+                    <button id="btnMobileCast" type="button" class="mobile-action-btn mobile-action-cast">
+                        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 16.1A5 5 0 015.9 20M2 12.05A9 9 0 019.95 20M2 8V6a2 2 0 012-2h16a2 2 0 012 2v12a2 2 0 01-2 2h-6" />
+                            <circle cx="2" cy="20" r="1" fill="currentColor" />
+                        </svg>
+                        <span>Cast to TV</span>
+                    </button>
+                </div>
+                <div class="mobile-hint">
+                    Rotate phone sideways for full width, or tap <strong>Cast to TV</strong> for AirPlay &amp; Chromecast.
+                </div>
+            </div>
+        </section>
+
+        <!-- Fullscreen Welcome Intro (3.5s) -->
+        <div id="welcomeOverlay" role="dialog" aria-label="Welcome">
+            <div class="welcome-title">Welcome, Stillo Family</div>
+            <div class="welcome-bar"></div>
+            <div class="welcome-sub">Loading #1</div>
         </div>
 
-        <!-- OLED Standby Curtain (Guaranteed Full Pause/Mute via Any Remote) -->
-        <div id="standbyOverlay" class="hidden absolute inset-0 z-25 flex flex-col items-center justify-center bg-[#050507]/95 backdrop-blur-md p-6 text-center">
-            <div class="max-w-xl w-full bg-zinc-900/80 border border-white/10 rounded-3xl p-8 sm:p-10 shadow-2xl flex flex-col items-center gap-6">
-                <div class="w-20 h-20 rounded-full bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400">
-                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div>
-                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Cinema Standby</h2>
-                    <p class="text-zinc-400 text-base sm:text-lg mt-2">Playback has been halted to save OLED screen life and silence audio.</p>
-                </div>
-                <button
-                    id="btnResumeStandby"
-                    type="button"
-                    class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-lg sm:text-xl flex items-center justify-center gap-3 outline-none ring-offset-2 ring-offset-black focus:ring-4 focus:ring-white focus:scale-105 focus:shadow-[0_0_30px_rgba(244,63,94,0.8)] transition-all duration-200 cursor-pointer"
-                >
-                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                    </svg>
-                    <span>Resume Stream</span>
+        <!-- Subtle Loading Spinner Overlay -->
+        <div id="loadingOverlay" class="tv-overlay hidden">
+            <div class="tv-spinner"></div>
+            <div id="loadingText" style="font-size: 1.35rem; font-weight: 700; color: #e4e4e7;">Loading #1...</div>
+        </div>
+
+        <!-- Unsupported Channel Fullscreen Notice (#3 and #4) -->
+        <div id="unsupportedOverlay" class="tv-overlay hidden">
+            <div id="unsupportedChannelTag" style="font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; color: #fbbf24; margin-bottom: 12px;">#3</div>
+            <div style="font-size: clamp(2.4rem, 5.8vw, 5.2rem); font-weight: 900; color: #ffffff; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 16px;">
+                Not Supported
+            </div>
+            <div style="font-size: clamp(1.1rem, 2.2vw, 1.8rem); color: #a1a1aa; margin-bottom: 34px; max-width: 720px;">
+                This channel is not available yet. Move to the next channel to watch.
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;">
+                <button id="btnNextChannelOverlay" type="button" class="tv-btn tv-btn-primary" style="padding: 16px 32px; font-size: 1.25rem;">
+                    Move to Next Channel &rarr;
+                </button>
+                <button id="btnJumpLiveOverlay" type="button" class="tv-btn" style="padding: 16px 28px; font-size: 1.2rem;">
+                    Watch #1 Now
                 </button>
             </div>
         </div>
 
-        <!-- TV Toast Notification Pill -->
-        <div id="tvToast" role="status" aria-live="polite" class="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300 max-w-[90vw]">
-            <div class="bg-zinc-950/90 backdrop-blur-xl border border-white/20 text-white px-5 py-3 sm:px-7 sm:py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
-                <span id="tvToastDot" class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
-                <span id="tvToastText" class="text-sm sm:text-lg font-medium tracking-wide whitespace-normal text-center">Ready</span>
+        <!-- Guaranteed OLED Standby Screen -->
+        <div id="standbyOverlay" class="tv-overlay hidden">
+            <div style="font-size: clamp(2rem, 4.5vw, 3.8rem); font-weight: 800; color: #ffffff; margin-bottom: 12px;">Playback Stopped</div>
+            <div style="font-size: clamp(1rem, 1.8vw, 1.4rem); color: #a1a1aa; margin-bottom: 30px;">Audio and video are completely halted.</div>
+            <button id="btnResumeStandby" type="button" class="tv-btn tv-btn-primary" style="padding: 16px 36px; font-size: 1.25rem;">
+                Resume Channel
+            </button>
+        </div>
+
+        <!-- Toast Notification Pill -->
+        <div id="tvToast" role="status" aria-live="polite">
+            <div class="toast-pill">
+                <span id="tvToastDot" class="live-dot dot-live"></span>
+                <span id="tvToastText">Ready</span>
             </div>
         </div>
 
-        <!-- Auto-Hiding 10-Foot Cinema HUD -->
-        <div id="hudContainer" class="fixed inset-0 z-30 flex flex-col justify-between pointer-events-none transition-opacity duration-500 opacity-100">
+        <!-- Always-Active Pointer Wake Strips (Top/Left/Right Only; Bottom Clear for OK.ru Player) -->
+        <div id="edgeWakeTop" class="edge-wake" aria-hidden="true"></div>
+        <div id="edgeWakeLeft" class="edge-wake" aria-hidden="true"></div>
+        <div id="edgeWakeRight" class="edge-wake" aria-hidden="true"></div>
 
-            <!-- Top Info Bar -->
-            <header class="pointer-events-auto w-full bg-gradient-to-b from-black/90 via-black/55 to-transparent px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-10 flex flex-wrap items-center justify-between gap-3">
-                <!-- App Brand & Stream Title -->
-                <div class="flex items-center gap-3.5">
-                    <div class="w-3.5 h-3.5 rounded-full bg-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.9)]"></div>
-                    <div>
-                        <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-white leading-tight">webOS 4K Cinema</h1>
-                        <p class="text-xs sm:text-sm text-zinc-400 font-medium">OK.ru Stream &bull; Remote Ready</p>
-                    </div>
+        <!-- Always-Accessible Compact Top Mini Bar (Visible Whenever Full Bar Is Hidden) -->
+        <div id="miniHandle" class="hidden">
+            <div class="mini-pill">
+                <button id="btnMiniPrev" type="button" class="mini-btn" title="Previous Channel">&lsaquo; CH &minus;</button>
+                <button id="btnMiniMenu" type="button" class="mini-btn mini-btn-accent" title="Open Channels and Controls">
+                    <span id="miniChannelDot" class="live-dot" style="background:#ffffff; width:9px; height:9px;"></span>
+                    <span id="miniChannelLabel">#1</span>
+                    <span style="opacity:0.9;">&bull; Menu</span>
+                </button>
+                <button id="btnMiniNext" type="button" class="mini-btn" title="Next Channel">CH + &rsaquo;</button>
+                <button id="btnMiniFs" type="button" class="mini-btn" title="Toggle 4K Fullscreen">
+                    <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Full 10-Foot Cinema HUD -->
+        <div id="hudContainer">
+            <!-- Top Bar: Channel Number Only + Status Badges & Clock -->
+            <header id="hudHeader">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <span id="channelLiveDot" class="live-dot dot-live"></span>
+                    <span id="channelTitle" style="font-size: clamp(1.8rem, 3vw, 2.75rem); font-weight: 900; letter-spacing: -0.02em;">#1</span>
                 </div>
-
-                <!-- Live Picture/Zoom Status Badges & Clock -->
-                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                    <span id="badgeZoom" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-semibold text-zinc-200">
-                        Fit 16:9
-                    </span>
-                    <span id="badgePicture" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-semibold text-zinc-200">
-                        Original
-                    </span>
-                    <span id="badgeScreen" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/35 backdrop-blur-md text-xs sm:text-sm font-semibold text-rose-200">
-                        Windowed
-                    </span>
-                    <div id="tvClock" class="ml-1 px-3.5 py-1.5 rounded-xl bg-black/50 border border-white/10 text-sm sm:text-lg font-bold tabular-nums text-white/95">
-                        --:--
-                    </div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                    <span id="badgeZoom" class="status-badge">16:9 Fit</span>
+                    <span id="badgePicture" class="status-badge">Standard</span>
+                    <span id="badgeScreen" class="status-badge">Window</span>
+                    <span id="tvClock" class="status-badge" style="font-variant-numeric: tabular-nums; color:#ffffff;">--:--</span>
                 </div>
             </header>
 
-            <!-- Bottom D-Pad Remote Control Dock -->
-            <footer class="pointer-events-auto w-full bg-gradient-to-t from-black/95 via-black/85 to-transparent px-3 sm:px-8 lg:px-12 pt-14 pb-5 sm:pb-7 flex flex-col items-center gap-4">
+            <!-- Bottom Control Dock -->
+            <footer id="hudFooter">
+                <!-- Row 1: Effortless Channel Switcher -->
+                <div class="dock-row" id="channelRow">
+                    <button id="btnChPrev" data-row="0" type="button" class="tv-btn">&lsaquo; CH &minus;</button>
+                    <button id="btnCh1" data-row="0" data-channel="1" type="button" class="tv-btn tv-btn-channel tv-btn-channel-active">#1</button>
+                    <button id="btnCh2" data-row="0" data-channel="2" type="button" class="tv-btn tv-btn-channel">#2</button>
+                    <button id="btnCh3" data-row="0" data-channel="3" type="button" class="tv-btn tv-btn-channel">#3</button>
+                    <button id="btnCh4" data-row="0" data-channel="4" type="button" class="tv-btn tv-btn-channel">#4</button>
+                    <button id="btnChNext" data-row="0" type="button" class="tv-btn">CH + &rsaquo;</button>
+                </div>
 
-                <!-- Primary TV Button Strip -->
-                <nav id="hudControls" aria-label="TV Remote Playback Controls" class="w-full max-w-7xl flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-
-                    <!-- 1. Fullscreen (Primary Action - Red Button / F) -->
-                    <button
-                        id="btnFullscreen"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-400/40 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-400 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_32px_rgba(244,63,94,0.8)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg id="iconFullscreen" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <!-- Row 2: Fullscreen, 4K Picture/Zoom, Playback & Pointer Controls -->
+                <div class="dock-row" id="controlRow">
+                    <button id="btnFullscreen" data-row="1" type="button" class="tv-btn tv-btn-primary">
+                        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
                         </svg>
                         <span id="labelFullscreen">4K Fullscreen</span>
-                        <span class="hidden md:inline-flex items-center justify-center w-3 h-3 rounded-full bg-red-400 border border-white/60"></span>
                     </button>
 
-                    <!-- 2. Focus Video Player (Direct Pointer/OK Control - ArrowUp) -->
-                    <button
-                        id="btnFocusPlayer"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                    <button id="btnFocusPlayer" data-row="1" type="button" class="tv-btn">
+                        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                         </svg>
-                        <span>Control Video</span>
+                        <span>Video Controls</span>
                     </button>
 
-                    <!-- Divider -->
-                    <div class="hidden xl:block w-px h-9 bg-white/15 mx-1"></div>
+                    <button id="btnRewind" data-row="1" type="button" class="tv-btn">&laquo; -10s</button>
+                    <button id="btnPlayPause" data-row="1" type="button" class="tv-btn">Play / Pause</button>
+                    <button id="btnForward" data-row="1" type="button" class="tv-btn">+10s &raquo;</button>
 
-                    <!-- 3. Rewind -10s -->
-                    <button
-                        id="btnRewind"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
-                        </svg>
-                        <span>-10s</span>
+                    <button id="btnZoom" data-row="1" type="button" class="tv-btn">Zoom</button>
+                    <button id="btnPicture" data-row="1" type="button" class="tv-btn">4K Picture</button>
+                    <button id="btnRestart" data-row="1" type="button" class="tv-btn">Restart</button>
+                    <button id="btnStandby" data-row="1" type="button" class="tv-btn">Stop</button>
+                    <button id="btnPinHud" data-row="1" type="button" class="tv-btn">
+                        <span id="labelPinHud">Pin Bar</span>
                     </button>
-
-                    <!-- 4. Play / Pause -->
-                    <button
-                        id="btnPlayPause"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M5 5.274c0-1.707 1.826-2.792 3.325-1.977l12.362 6.726c1.566.853 1.566 3.101 0 3.953L8.325 20.702C6.826 21.518 5 20.432 5 18.726V5.274z" />
-                        </svg>
-                        <span>Play / Pause</span>
-                    </button>
-
-                    <!-- 5. Forward +10s -->
-                    <button
-                        id="btnForward"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
-                        </svg>
-                        <span>+10s</span>
-                    </button>
-
-                    <!-- Divider -->
-                    <div class="hidden xl:block w-px h-9 bg-white/15 mx-1"></div>
-
-                    <!-- 6. Zoom / Aspect Mode (Green Button / Z) -->
-                    <button
-                        id="btnZoom"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
-                        </svg>
-                        <span>Zoom</span>
-                        <span class="hidden md:inline-flex w-3 h-3 rounded-full bg-emerald-500 border border-white/50"></span>
-                    </button>
-
-                    <!-- 7. 4K Picture Preset (Yellow Button / P) -->
-                    <button
-                        id="btnPicture"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <span>4K Picture</span>
-                        <span class="hidden md:inline-flex w-3 h-3 rounded-full bg-amber-400 border border-white/50"></span>
-                    </button>
-
-                    <!-- 8. Restart / Reload Stream (Blue Button / R) -->
-                    <button
-                        id="btnRestart"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2.5 px-4 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>Restart</span>
-                        <span class="hidden md:inline-flex w-3 h-3 rounded-full bg-sky-500 border border-white/50"></span>
-                    </button>
-
-                    <!-- 9. Standby / Hard Stop -->
-                    <button
-                        id="btnStandby"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-                        </svg>
-                        <span>Standby</span>
-                    </button>
-
-                    <!-- 10. Remote Guide Modal -->
-                    <button
-                        id="btnGuide"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-white border border-white/15 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Remote Guide</span>
-                    </button>
-
-                    <!-- 11. Hide HUD -->
-                    <button
-                        id="btnHideHud"
-                        data-nav="true"
-                        type="button"
-                        class="group flex items-center gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-white/10 font-semibold text-sm sm:text-base shadow-lg outline-none focus:ring-4 focus:ring-rose-500 focus:bg-white focus:text-black focus:scale-105 focus:shadow-[0_0_28px_rgba(255,255,255,0.45)] transition-all duration-200 cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                        </svg>
-                        <span class="hidden sm:inline">Hide Bar</span>
-                    </button>
-                </nav>
-
-                <!-- LG webOS Remote Color-Button Legend Bar -->
-                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-5 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md text-xs sm:text-sm text-zinc-300">
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Red / F: Fullscreen</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Green / Z: Zoom</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Yellow / P: Picture</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Blue / R: Restart</span>
-                    <span class="hidden sm:inline text-zinc-500">|</span>
-                    <span class="text-zinc-400">D-Pad &larr; &rarr; Navigate &bull; &uarr; Video Focus &bull; &darr; Show Bar</span>
+                    <button id="btnGuide" data-row="1" type="button" class="tv-btn">Help</button>
+                    <button id="btnHideHud" data-row="1" type="button" class="tv-btn">Hide</button>
                 </div>
             </footer>
         </div>
 
-        <!-- Remote Control Guide Modal (10-Foot Readable Overlay) -->
-        <div id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-lg p-4 sm:p-8">
-            <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-zinc-950 border border-white/15 rounded-3xl p-6 sm:p-10 shadow-2xl">
-                <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
+        <!-- Remote & TV Pointer Help Modal -->
+        <div id="guideModal" class="tv-overlay hidden" role="dialog" aria-modal="true" aria-label="TV Remote and Pointer Guide">
+            <div class="guide-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px;">
+                    <h2 style="font-size:1.75rem; font-weight:800; color:#ffffff;">LG TV Controls</h2>
+                    <button id="btnCloseGuide" type="button" class="tv-btn tv-btn-primary">Close</button>
+                </div>
+
+                <div style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); border-radius:16px; padding:16px 20px; margin-bottom:20px;">
+                    <div style="font-weight:700; color:#7dd3fc; margin-bottom:6px; font-size:1.05rem;">Using Your LG TV Pointer</div>
+                    <div style="color:#d4d4d8; font-size:0.98rem; line-height:1.55;">
+                        When the menu hides, a small bar stays at the <strong style="color:#ffffff;">very top center</strong> of the screen. Point up there anytime to change channels, enter 4K Fullscreen, or tap <strong style="color:#ffffff;">Menu</strong>. You can also move the pointer to the top, left, or right screen edge to wake the controls.
+                    </div>
+                </div>
+
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:16px; padding:16px 20px; margin-bottom:20px;">
+                    <div style="font-weight:700; color:#ffffff; margin-bottom:6px; font-size:1.05rem;">Pause, Rewind &amp; Timeline</div>
+                    <div style="color:#d4d4d8; font-size:0.98rem; line-height:1.55;">
+                        Tap <strong style="color:#ffffff;">Hide</strong> or <strong style="color:#ffffff;">Video Controls</strong> to clear the bottom of the screen, then aim your TV pointer directly at the video to click OK.ru&apos;s own pause, rewind, and seek bar. Use <strong style="color:#ffffff;">Stop</strong> anytime for an instant guaranteed silence/black screen.
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; color:#d4d4d8; font-size:0.95rem;">
+                    <div style="background:rgba(255,255,255,0.05); padding:12px 14px; border-radius:12px;"><strong style="color:#ffffff;">1 &ndash; 4 / CH &plusmn;</strong>: Switch channels</div>
+                    <div style="background:rgba(255,255,255,0.05); padding:12px 14px; border-radius:12px;"><strong style="color:#fb7185;">Red / F</strong>: 4K Fullscreen</div>
+                    <div style="background:rgba(255,255,255,0.05); padding:12px 14px; border-radius:12px;"><strong style="color:#34d399;">Green / Z</strong>: Cycle Zoom</div>
+                    <div style="background:rgba(255,255,255,0.05); padding:12px 14px; border-radius:12px;"><strong style="color:#fbbf24;">Yellow / P</strong>: 4K Picture Mode</div>
+                    <div style="background:rgba(255,255,255,0.05); padding:12px 14px; border-radius:12px;"><strong style="color:#38bdf8;">Blue / R</strong>: Restart Stream</div>
+                    <div style="background:rgba(255,255,255,0.05); padding:12px 14px; border-radius:12px;"><strong style="color:#ffffff;">Pin Bar</strong>: Lock Controls Open</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Cast / AirPlay to TV Modal -->
+        <div id="castModal" class="tv-overlay hidden" role="dialog" aria-modal="true" aria-label="Cast to TV">
+            <div class="cast-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
                     <div>
-                        <h2 id="guideTitle" class="text-2xl sm:text-3xl font-bold text-white">LG webOS Remote Guide</h2>
-                        <p class="text-zinc-400 text-sm sm:text-base mt-1">Optimized for 4K TVs &amp; LG Magic Remotes</p>
+                        <div style="font-size:1.3rem; font-weight:800; color:#ffffff;">Cast to TV</div>
+                        <div id="castChannelLabel" style="font-size:0.86rem; color:#a1a1aa; margin-top:2px;">Channel #1</div>
                     </div>
-                    <span class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-bold">webOS TV</span>
+                    <button id="btnCloseCast" type="button" class="mini-btn" style="padding:8px 14px; font-size:0.88rem;">Close</button>
                 </div>
 
-                <!-- Shortcut Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 sm:p-5">
-                        <h3 class="text-base sm:text-lg font-bold text-white mb-3">Remote Color Buttons</h3>
-                        <ul class="space-y-2.5 text-sm sm:text-base text-zinc-300">
-                            <li class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-red-500 shrink-0"></span> <span><strong class="text-white">Red (or F):</strong> Toggle 4K Fullscreen</span></li>
-                            <li class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span> <span><strong class="text-white">Green (or Z):</strong> Cycle Zoom (Fit / 108% / 120%)</span></li>
-                            <li class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-amber-400 shrink-0"></span> <span><strong class="text-white">Yellow (or P):</strong> 4K Picture Enhancer</span></li>
-                            <li class="flex items-center gap-3"><span class="w-3.5 h-3.5 rounded-full bg-sky-500 shrink-0"></span> <span><strong class="text-white">Blue (or R):</strong> Restart Stream from 0:00</span></li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 sm:p-5">
-                        <h3 class="text-base sm:text-lg font-bold text-white mb-3">D-Pad &amp; Media Keys</h3>
-                        <ul class="space-y-2.5 text-sm sm:text-base text-zinc-300">
-                            <li><strong class="text-white">Left / Right:</strong> Move between bottom controls</li>
-                            <li><strong class="text-white">Up Arrow:</strong> Hide bar &amp; focus video player</li>
-                            <li><strong class="text-white">Down Arrow:</strong> Wake &amp; focus control bar</li>
-                            <li><strong class="text-white">Stop Key:</strong> Enter OLED Standby (mute/halt)</li>
-                            <li><strong class="text-white">Back / Esc:</strong> Close menu, exit fullscreen, or hide bar</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Helpful Technical Note about OK.ru Cross-Origin Player -->
-                <div class="bg-sky-500/10 border border-sky-400/25 rounded-2xl p-4 sm:p-5 mb-7">
-                    <h4 class="text-sky-300 font-bold text-sm sm:text-base mb-1.5">Tip for Pausing &amp; Rewinding OK.ru on webOS</h4>
-                    <p class="text-zinc-300 text-xs sm:text-sm sm:leading-relaxed">
-                        Because OK.ru loads inside a secure third-party player frame, web browsers sometimes block external remote buttons from scrubbing its timeline directly. For instant pause/rewind inside the video, select <strong class="text-white">Control Video</strong> (or press <strong class="text-white">Up</strong>) and click/tap directly on the video with your LG Magic Remote pointer. Use <strong class="text-white">Standby</strong> anytime for a guaranteed 1-click mute &amp; stop!
-                    </p>
-                </div>
-
-                <div class="flex justify-end">
-                    <button
-                        id="btnCloseGuide"
-                        type="button"
-                        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-base sm:text-lg outline-none focus:ring-4 focus:ring-white focus:scale-105 focus:shadow-[0_0_28px_rgba(244,63,94,0.8)] transition-all duration-200 cursor-pointer"
-                    >
-                        Close Guide (OK / Back)
+                <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+                    <button id="btnCastNative" type="button" class="cast-action-btn cast-action-primary hidden">
+                        Start Wireless Cast
+                    </button>
+                    <a id="btnCastDirectLink" href="https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1" target="_blank" rel="noopener" class="cast-action-btn cast-action-primary">
+                        Open Direct Stream (AirPlay / Cast)
+                    </a>
+                    <button id="btnCastCopy" type="button" class="cast-action-btn">
+                        Copy Stream Link
                     </button>
                 </div>
+
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:12px 14px; font-size:0.86rem; color:#d4d4d8; line-height:1.5;">
+                    <div style="margin-bottom:8px;"><strong style="color:#ffffff;">iPhone &rarr; Samsung / AirPlay TV:</strong> Tap <em>Open Direct Stream</em> (or tap the video&apos;s bottom-right fullscreen icon), then tap the <strong>AirPlay</strong> icon &mdash; or swipe down from the top-right for <strong>Screen Mirroring</strong>.</div>
+                    <div><strong style="color:#ffffff;">Android &rarr; TV:</strong> Tap the <strong>Cast</strong> icon on the video bar, or open Chrome menu (&vellip;) &rarr; <strong>Cast</strong>.</div>
+                </div>
             </div>
         </div>
+    </div>
 
-        <!-- Fast 2-Second Fullscreen Cinema Welcome Intro (Allows Stream to Load Behind It) -->
-        <div id="welcomeOverlay" class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#050507] transition-all duration-500 ease-out opacity-100 scale-100">
-            <!-- Ambient OLED Radial Glow -->
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(244,63,94,0.18)_0%,rgba(5,5,7,0)_60%)]"></div>
-
-            <div class="relative z-10 flex flex-col items-center text-center px-6">
-                <p class="text-xs sm:text-base md:text-lg font-semibold uppercase text-rose-400 tracking-[0.3em] mb-3 sm:mb-4 opacity-0 animate-welcomeEyebrow">
-                    Now Presenting
-                </p>
-                <h2 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-zinc-400 drop-shadow-[0_0_35px_rgba(244,63,94,0.35)] opacity-0 animate-welcomeTitle">
-                    Welcome, Stillo Family
-                </h2>
-                <!-- Expanding Cinema Light Bar -->
-                <div class="w-40 sm:w-64 md:w-80 h-[2px] mt-5 sm:mt-7 rounded-full bg-gradient-to-r from-transparent via-rose-500 to-transparent shadow-[0_0_20px_rgba(244,63,94,0.9)] origin-center opacity-0 animate-welcomeLine"></div>
-                <p class="mt-4 sm:mt-5 text-xs sm:text-sm md:text-base font-medium tracking-[0.2em] uppercase text-zinc-400 opacity-0 animate-welcomeSub">
-                    4K Cinema &bull; Starting Playback
-                </p>
-            </div>
-        </div>
-    </main>
-
-    <!-- Application Logic: Spatial D-Pad Navigation, LG webOS KeyCodes, 4K Modes & Fullscreen -->
     <script>
+        /* =====================================================================
+           UNIVERSAL ES5 WEBOS 4K TV & MOBILE CONTROLLER
+           Written in clean ES5 so LG webOS, Samsung Tizen, iOS Safari, and
+           Android browsers run reliably with zero syntax errors.
+           ===================================================================== */
         (function () {
             'use strict';
 
-            // =========================================================================
-            // 1. CONFIGURATION & STATE
-            // =========================================================================
-            const STREAM_URL = 'https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1';
-            const HUD_AUTO_HIDE_MS = 5000;
-            const INTRO_HOLD_MS = 1550; // 1.55s hold + 0.45s fade = ~2.0s total intro
-
-            const ZOOM_MODES = [
-                {
-                    name: 'Fit 16:9',
-                    scaleClass: 'scale-100',
-                    desc: 'Original full frame'
-                },
-                {
-                    name: 'Cinema 108%',
-                    scaleClass: 'scale-[1.08]',
-                    desc: 'Trims thin black bars'
-                },
-                {
-                    name: 'Fill 120%',
-                    scaleClass: 'scale-[1.20]',
-                    desc: 'Fills 4K screen edge-to-edge'
-                }
+            // 1. CHANNEL & DISPLAY PRESETS
+            var CHANNELS = [
+                { number: 1, label: '#1', url: 'https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1' },
+                { number: 2, label: '#2', url: 'https://ok.ru/videoembed/17149759921907?nochat=1&autoplay=1' },
+                { number: 3, label: '#3', url: null },
+                { number: 4, label: '#4', url: null }
             ];
 
-            const PICTURE_MODES = [
-                {
-                    name: 'Original',
-                    filterClasses: ['brightness-100', 'contrast-100', 'saturate-100'],
-                    desc: 'Unprocessed stream output'
-                },
-                {
-                    name: '4K Crisp',
-                    filterClasses: ['brightness-[1.03]', 'contrast-[1.14]', 'saturate-[1.12]'],
-                    desc: 'Boosted clarity and color for lower-res streams'
-                },
-                {
-                    name: 'Cinema Warm',
-                    filterClasses: ['brightness-[0.96]', 'contrast-[1.08]', 'saturate-[1.04]', 'sepia-[0.12]'],
-                    desc: 'Softer warm tone to smooth compression artifacts'
-                },
-                {
-                    name: 'OLED Night',
-                    filterClasses: ['brightness-[0.74]', 'contrast-[1.10]', 'saturate-[0.96]', 'sepia-[0.05]'],
-                    desc: 'Dimmed luminance for dark-room viewing'
-                }
+            var ZOOM_MODES = [
+                { name: '16:9 Fit', transform: 'scale(1)' },
+                { name: '108% Cinema', transform: 'scale(1.08)' },
+                { name: '120% Fill', transform: 'scale(1.2)' }
             ];
 
-            // LG webOS TV Hardware Remote KeyCodes
-            const WEBOS_KEYS = {
-                BACK: 461,
-                RED: 403,
-                GREEN: 404,
-                YELLOW: 405,
-                BLUE: 406,
-                PLAY: 415,
-                PAUSE: 19,
-                PLAY_PAUSE: 179,
-                STOP: 413,
-                REWIND: 412,
-                FAST_FORWARD: 417,
-                INFO: 457
-            };
+            var PICTURE_MODES = [
+                { name: 'Standard', filter: 'none' },
+                { name: '4K Crisp', filter: 'contrast(1.12) saturate(1.14) brightness(1.03)' },
+                { name: 'Cinema Warm', filter: 'contrast(1.06) saturate(1.08) sepia(0.08)' },
+                { name: 'OLED Night', filter: 'brightness(0.82) contrast(1.12)' }
+            ];
 
-            const state = {
+            var HUD_AUTO_HIDE_MS = 6500;
+            var INTRO_HOLD_MS = 3500; // 3.5s welcome intro hold
+
+            // 2. APPLICATION STATE
+            var state = {
+                currentChannelIndex: 0, // Starts on #1
                 hudVisible: true,
                 hudTimer: null,
                 toastTimer: null,
                 welcomeTimer: null,
+                loadTimer: null,
                 isWelcomeActive: true,
+                isPointerOverHud: false,
+                isHudPinned: false,
                 zoomIndex: 0,
                 pictureIndex: 0,
                 isTheaterFallback: false,
                 isStandby: false,
                 isGuideOpen: false,
-                isLikelyPlaying: true,
-                lastFocusedIndex: 0
+                isCastOpen: false,
+                isMobileImmersive: false,
+                activeRow: 0
             };
 
-            // =========================================================================
-            // 2. DOM REFERENCES
-            // =========================================================================
-            const dom = {
-                cinemaStage: document.getElementById('cinemaStage'),
-                videoTransformLayer: document.getElementById('videoTransformLayer'),
-                videoFrame: document.getElementById('videoFrame'),
-                welcomeOverlay: document.getElementById('welcomeOverlay'),
-                loadingOverlay: document.getElementById('loadingOverlay'),
-                standbyOverlay: document.getElementById('standbyOverlay'),
-                hudContainer: document.getElementById('hudContainer'),
-                guideModal: document.getElementById('guideModal'),
-                tvToast: document.getElementById('tvToast'),
-                tvToastText: document.getElementById('tvToastText'),
-                tvToastDot: document.getElementById('tvToastDot'),
-                tvClock: document.getElementById('tvClock'),
-                badgeZoom: document.getElementById('badgeZoom'),
-                badgePicture: document.getElementById('badgePicture'),
-                badgeScreen: document.getElementById('badgeScreen'),
-                labelFullscreen: document.getElementById('labelFullscreen'),
-                btnFullscreen: document.getElementById('btnFullscreen'),
-                btnFocusPlayer: document.getElementById('btnFocusPlayer'),
-                btnRewind: document.getElementById('btnRewind'),
-                btnPlayPause: document.getElementById('btnPlayPause'),
-                btnForward: document.getElementById('btnForward'),
-                btnZoom: document.getElementById('btnZoom'),
-                btnPicture: document.getElementById('btnPicture'),
-                btnRestart: document.getElementById('btnRestart'),
-                btnStandby: document.getElementById('btnStandby'),
-                btnGuide: document.getElementById('btnGuide'),
-                btnHideHud: document.getElementById('btnHideHud'),
-                btnCloseGuide: document.getElementById('btnCloseGuide'),
-                btnResumeStandby: document.getElementById('btnResumeStandby')
+            // 3. DOM ELEMENT REFERENCES
+            function byId(id) {
+                return document.getElementById(id);
+            }
+
+            var dom = {
+                cinemaStage: byId('cinemaStage'),
+                videoTransformLayer: byId('videoTransformLayer'),
+                videoFrame: byId('videoFrame'),
+                welcomeOverlay: byId('welcomeOverlay'),
+                loadingOverlay: byId('loadingOverlay'),
+                loadingText: byId('loadingText'),
+                unsupportedOverlay: byId('unsupportedOverlay'),
+                unsupportedChannelTag: byId('unsupportedChannelTag'),
+                btnNextChannelOverlay: byId('btnNextChannelOverlay'),
+                btnJumpLiveOverlay: byId('btnJumpLiveOverlay'),
+                standbyOverlay: byId('standbyOverlay'),
+                btnResumeStandby: byId('btnResumeStandby'),
+                tvToast: byId('tvToast'),
+                tvToastDot: byId('tvToastDot'),
+                tvToastText: byId('tvToastText'),
+                edgeWakeTop: byId('edgeWakeTop'),
+                edgeWakeLeft: byId('edgeWakeLeft'),
+                edgeWakeRight: byId('edgeWakeRight'),
+                miniHandle: byId('miniHandle'),
+                btnMiniPrev: byId('btnMiniPrev'),
+                btnMiniMenu: byId('btnMiniMenu'),
+                miniChannelDot: byId('miniChannelDot'),
+                miniChannelLabel: byId('miniChannelLabel'),
+                btnMiniNext: byId('btnMiniNext'),
+                btnMiniFs: byId('btnMiniFs'),
+                hudContainer: byId('hudContainer'),
+                hudHeader: byId('hudHeader'),
+                hudFooter: byId('hudFooter'),
+                channelLiveDot: byId('channelLiveDot'),
+                channelTitle: byId('channelTitle'),
+                badgeZoom: byId('badgeZoom'),
+                badgePicture: byId('badgePicture'),
+                badgeScreen: byId('badgeScreen'),
+                tvClock: byId('tvClock'),
+                btnChPrev: byId('btnChPrev'),
+                btnChNext: byId('btnChNext'),
+                btnFullscreen: byId('btnFullscreen'),
+                labelFullscreen: byId('labelFullscreen'),
+                btnFocusPlayer: byId('btnFocusPlayer'),
+                btnRewind: byId('btnRewind'),
+                btnPlayPause: byId('btnPlayPause'),
+                btnForward: byId('btnForward'),
+                btnZoom: byId('btnZoom'),
+                btnPicture: byId('btnPicture'),
+                btnRestart: byId('btnRestart'),
+                btnStandby: byId('btnStandby'),
+                btnPinHud: byId('btnPinHud'),
+                labelPinHud: byId('labelPinHud'),
+                btnGuide: byId('btnGuide'),
+                btnHideHud: byId('btnHideHud'),
+                guideModal: byId('guideModal'),
+                btnCloseGuide: byId('btnCloseGuide'),
+                mobileLiveDot: byId('mobileLiveDot'),
+                mobileActiveChannel: byId('mobileActiveChannel'),
+                btnMobileFs: byId('btnMobileFs'),
+                labelMobileFs: byId('labelMobileFs'),
+                btnMobileCast: byId('btnMobileCast'),
+                btnExitImmersive: byId('btnExitImmersive'),
+                castModal: byId('castModal'),
+                castChannelLabel: byId('castChannelLabel'),
+                btnCloseCast: byId('btnCloseCast'),
+                btnCastNative: byId('btnCastNative'),
+                btnCastDirectLink: byId('btnCastDirectLink'),
+                btnCastCopy: byId('btnCastCopy')
             };
 
-            // Collect all spatial-navigable HUD buttons in horizontal reading order
-            const navButtons = Array.from(document.querySelectorAll('#hudControls [data-nav="true"]'));
+            var channelButtons = [
+                byId('btnCh1'),
+                byId('btnCh2'),
+                byId('btnCh3'),
+                byId('btnCh4')
+            ];
 
-            // =========================================================================
-            // 3. UI UTILITIES (TOAST, CLOCK, AUTO-HIDING HUD)
-            // =========================================================================
+            var mobileChannelButtons = [
+                byId('btnMobCh1'),
+                byId('btnMobCh2'),
+                byId('btnMobCh3'),
+                byId('btnMobCh4')
+            ];
 
-            /**
-             * Displays a non-intrusive TV-sized status toast at the top center.
-             * @param {string} message - Notification text
-             * @param {string} accentColorClass - Tailwind bg class for indicator dot
-             * @param {number} duration - Display time in ms
-             */
-            function showToast(message, accentColorClass = 'bg-rose-500', duration = 3200) {
-                try {
-                    clearTimeout(state.toastTimer);
-                    dom.tvToastText.textContent = message;
-                    dom.tvToastDot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + accentColorClass;
-                    dom.tvToast.classList.remove('opacity-0', '-translate-y-3');
-                    dom.tvToast.classList.add('opacity-100', 'translate-y-0');
+            var row0Buttons = [
+                dom.btnChPrev,
+                channelButtons[0],
+                channelButtons[1],
+                channelButtons[2],
+                channelButtons[3],
+                dom.btnChNext
+            ];
 
-                    state.toastTimer = setTimeout(() => {
-                        dom.tvToast.classList.remove('opacity-100', 'translate-y-0');
-                        dom.tvToast.classList.add('opacity-0', '-translate-y-3');
-                    }, duration);
-                } catch (err) {
-                    console.error('Toast render error:', err);
-                }
+            var row1Buttons = [
+                dom.btnFullscreen,
+                dom.btnFocusPlayer,
+                dom.btnRewind,
+                dom.btnPlayPause,
+                dom.btnForward,
+                dom.btnZoom,
+                dom.btnPicture,
+                dom.btnRestart,
+                dom.btnStandby,
+                dom.btnPinHud,
+                dom.btnGuide,
+                dom.btnHideHud
+            ];
+
+            // 4. HELPERS
+            function getCurrentChannel() {
+                return CHANNELS[state.currentChannelIndex];
             }
 
-            /**
-             * Updates the top-right 24-hour TV clock.
-             */
-            function updateClock() {
-                try {
-                    const now = new Date();
-                    const hours = String(now.getHours()).padStart(2, '0');
-                    const minutes = String(now.getMinutes()).padStart(2, '0');
-                    dom.tvClock.textContent = hours + ':' + minutes;
-                } catch (err) {
-                    console.error('Clock update error:', err);
-                }
-            }
-
-            /**
-             * Shows the HUD overlay and resets the inactivity auto-hide timer.
-             * @param {boolean} focusControl - Whether to focus the remembered D-pad button
-             */
-            function showHud(focusControl = false) {
-                state.hudVisible = true;
-                dom.hudContainer.classList.remove('opacity-0');
-                dom.hudContainer.classList.add('opacity-100');
-
-                // Ensure interactive bars accept pointer events when visible
-                const bars = dom.hudContainer.querySelectorAll('header, footer');
-                bars.forEach((bar) => {
-                    bar.classList.remove('pointer-events-none');
-                    bar.classList.add('pointer-events-auto');
-                });
-
-                if (focusControl && !state.isGuideOpen && !state.isStandby) {
-                    focusNavButton(state.lastFocusedIndex);
-                }
-
-                resetHudTimer();
-            }
-
-            /**
-             * Smoothly fades out the HUD so the 4K video is 100% unobstructed.
-             */
-            function hideHud() {
-                if (state.isGuideOpen || state.isStandby) return;
-                clearTimeout(state.hudTimer);
-                state.hudVisible = false;
-                dom.hudContainer.classList.remove('opacity-100');
-                dom.hudContainer.classList.add('opacity-0');
-
-                // Prevent hidden bars from intercepting Magic Remote clicks on the iframe
-                const bars = dom.hudContainer.querySelectorAll('header, footer');
-                bars.forEach((bar) => {
-                    bar.classList.remove('pointer-events-auto');
-                    bar.classList.add('pointer-events-none');
-                });
-            }
-
-            /**
-             * Resets the 5-second auto-hide countdown for the HUD.
-             */
-            function resetHudTimer() {
-                clearTimeout(state.hudTimer);
-                if (state.isGuideOpen || state.isStandby) return;
-                state.hudTimer = setTimeout(() => {
-                    hideHud();
-                }, HUD_AUTO_HIDE_MS);
-            }
-
-            /**
-             * Safely focuses a specific HUD button by index for TV D-pad navigation.
-             * @param {number} index
-             */
-            function focusNavButton(index) {
-                if (!navButtons.length) return;
-                const wrappedIndex = ((index % navButtons.length) + navButtons.length) % navButtons.length;
-                state.lastFocusedIndex = wrappedIndex;
-                navButtons[wrappedIndex].focus({ preventScroll: true });
-            }
-
-            // =========================================================================
-            // 4. FULLSCREEN, ZOOM & 4K PICTURE CONTROLS
-            // =========================================================================
-
-            /**
-             * Checks whether the browser is currently in native fullscreen mode.
-             */
             function isNativeFullscreen() {
-                return Boolean(
+                return !!(
                     document.fullscreenElement ||
                     document.webkitFullscreenElement ||
                     document.mozFullScreenElement ||
@@ -626,463 +1227,808 @@
                 );
             }
 
-            /**
-             * Updates the Fullscreen button label and top badge to match state.
-             */
-            function syncFullscreenUI() {
-                const active = isNativeFullscreen() || state.isTheaterFallback;
-                dom.labelFullscreen.textContent = active ? 'Exit Fullscreen' : '4K Fullscreen';
-                dom.badgeScreen.textContent = isNativeFullscreen()
-                    ? '4K Fullscreen'
-                    : (state.isTheaterFallback ? 'Theater Fill' : 'Windowed');
+            function showToast(message, dotClass, durationMs) {
+                if (!dom.tvToast) { return; }
+                clearTimeout(state.toastTimer);
+                dom.tvToastText.textContent = message;
+                dom.tvToastDot.className = 'live-dot ' + (dotClass || 'dot-live');
+                dom.tvToast.classList.add('toast-visible');
+                state.toastTimer = setTimeout(function () {
+                    dom.tvToast.classList.remove('toast-visible');
+                }, durationMs || 2200);
             }
 
-            /**
-             * Toggles true Fullscreen API on the main stage (with graceful webOS/iframe fallback).
-             */
-            async function toggleFullscreen() {
-                try {
-                    if (isNativeFullscreen()) {
-                        if (document.exitFullscreen) {
-                            await document.exitFullscreen();
-                        } else if (document.webkitExitFullscreen) {
-                            document.webkitExitFullscreen();
-                        }
-                        state.isTheaterFallback = false;
-                        syncFullscreenUI();
-                        showToast('Exited Fullscreen', 'bg-zinc-400');
-                        return;
-                    }
+            function updateClock() {
+                if (!dom.tvClock) { return; }
+                var now = new Date();
+                var h = now.getHours();
+                var m = now.getMinutes();
+                var hh = h < 10 ? '0' + h : '' + h;
+                var mm = m < 10 ? '0' + m : '' + m;
+                dom.tvClock.textContent = hh + ':' + mm;
+            }
 
-                    if (state.isTheaterFallback) {
-                        state.isTheaterFallback = false;
-                        syncFullscreenUI();
-                        showToast('Exited Theater Fill', 'bg-zinc-400');
-                        return;
-                    }
+            // 5. WELCOME OVERLAY
+            function dismissWelcome() {
+                if (!state.isWelcomeActive) { return; }
+                state.isWelcomeActive = false;
+                clearTimeout(state.welcomeTimer);
+                if (dom.welcomeOverlay) {
+                    dom.welcomeOverlay.classList.add('welcome-fade-out');
+                    setTimeout(function () {
+                        dom.welcomeOverlay.classList.add('hidden');
+                    }, 460);
+                }
+                resetHudTimer();
+            }
 
-                    // Request native fullscreen on cinemaStage so our custom TV HUD stays available inside fullscreen
-                    const target = dom.cinemaStage;
-                    if (target.requestFullscreen) {
-                        await target.requestFullscreen();
-                        syncFullscreenUI();
-                        showToast('4K Fullscreen Enabled', 'bg-rose-500');
-                    } else if (target.webkitRequestFullscreen) {
-                        target.webkitRequestFullscreen();
-                        syncFullscreenUI();
-                        showToast('4K Fullscreen Enabled', 'bg-rose-500');
+            // 6. TV HUD VISIBILITY & POINTER LOCK
+            function clearHudTimer() {
+                if (state.hudTimer) {
+                    clearTimeout(state.hudTimer);
+                    state.hudTimer = null;
+                }
+            }
+
+            function resetHudTimer() {
+                clearHudTimer();
+                if (
+                    state.isWelcomeActive ||
+                    state.isHudPinned ||
+                    state.isPointerOverHud ||
+                    state.isStandby ||
+                    state.isGuideOpen ||
+                    state.isCastOpen ||
+                    !getCurrentChannel().url
+                ) {
+                    return;
+                }
+                state.hudTimer = setTimeout(function () {
+                    hideHud(false);
+                }, HUD_AUTO_HIDE_MS);
+            }
+
+            function showHud(skipAutoHide) {
+                state.hudVisible = true;
+                dom.hudContainer.classList.remove('hud-faded');
+                dom.hudHeader.classList.remove('hud-hidden-panel');
+                dom.hudFooter.classList.remove('hud-hidden-panel');
+                dom.miniHandle.classList.add('hidden');
+                if (!skipAutoHide) {
+                    resetHudTimer();
+                } else {
+                    clearHudTimer();
+                }
+            }
+
+            function hideHud(force) {
+                if (!force && (state.isHudPinned || state.isPointerOverHud || state.isGuideOpen || state.isStandby)) {
+                    return;
+                }
+                clearHudTimer();
+                state.hudVisible = false;
+                dom.hudContainer.classList.add('hud-faded');
+                dom.hudHeader.classList.add('hud-hidden-panel');
+                dom.hudFooter.classList.add('hud-hidden-panel');
+                if (!state.isStandby && !state.isGuideOpen) {
+                    dom.miniHandle.classList.remove('hidden');
+                }
+            }
+
+            function togglePinHud() {
+                state.isHudPinned = !state.isHudPinned;
+                if (state.isHudPinned) {
+                    dom.btnPinHud.classList.add('tv-btn-pinned');
+                    dom.labelPinHud.textContent = 'Pinned';
+                    showHud(true);
+                    showToast('Controls Pinned Open', 'dot-ok');
+                } else {
+                    dom.btnPinHud.classList.remove('tv-btn-pinned');
+                    dom.labelPinHud.textContent = 'Pin Bar';
+                    resetHudTimer();
+                    showToast('Auto-Hide Restored', 'dot-info');
+                }
+            }
+
+            // 7. CHANNEL SWITCHING
+            function updateChannelUI(channel) {
+                document.title = channel.label;
+                dom.channelTitle.textContent = channel.label;
+                dom.miniChannelLabel.textContent = channel.label;
+                if (dom.mobileActiveChannel) {
+                    dom.mobileActiveChannel.textContent = channel.label;
+                }
+                if (dom.castChannelLabel) {
+                    dom.castChannelLabel.textContent = 'Channel ' + channel.label;
+                }
+                if (dom.btnCastDirectLink && channel.url) {
+                    dom.btnCastDirectLink.setAttribute('href', channel.url);
+                }
+
+                if (channel.url) {
+                    dom.channelLiveDot.className = 'live-dot dot-live';
+                    dom.miniChannelDot.style.background = '#ffffff';
+                    if (dom.mobileLiveDot) { dom.mobileLiveDot.className = 'live-dot dot-live'; }
+                } else {
+                    dom.channelLiveDot.className = 'live-dot dot-warn';
+                    dom.miniChannelDot.style.background = '#fbbf24';
+                    if (dom.mobileLiveDot) { dom.mobileLiveDot.className = 'live-dot dot-warn'; }
+                }
+
+                for (var i = 0; i < channelButtons.length; i++) {
+                    var btn = channelButtons[i];
+                    if (i === state.currentChannelIndex) {
+                        btn.classList.add('tv-btn-channel-active');
                     } else {
-                        throw new Error('Fullscreen API unavailable');
-                    }
-                } catch (err) {
-                    // Graceful fallback if embedded preview or browser blocks Fullscreen API
-                    state.isTheaterFallback = true;
-                    syncFullscreenUI();
-                    hideHud();
-                    showToast('Theater Fullscreen Active (Tip: tap player icon for native fullscreen)', 'bg-amber-400', 4200);
-                }
-            }
-
-            /**
-             * Cycles through 4K Zoom/Aspect presets to crop black bars or fill the display.
-             */
-            function cycleZoomMode() {
-                const prevMode = ZOOM_MODES[state.zoomIndex];
-                dom.videoTransformLayer.classList.remove(prevMode.scaleClass);
-
-                state.zoomIndex = (state.zoomIndex + 1) % ZOOM_MODES.length;
-                const nextMode = ZOOM_MODES[state.zoomIndex];
-                dom.videoTransformLayer.classList.add(nextMode.scaleClass);
-
-                dom.badgeZoom.textContent = nextMode.name;
-                showToast('Zoom: ' + nextMode.name + ' — ' + nextMode.desc, 'bg-emerald-500');
-                resetHudTimer();
-            }
-
-            /**
-             * Cycles through 4K CSS visual enhancement presets for lower-res streams.
-             */
-            function cyclePictureMode() {
-                const prevMode = PICTURE_MODES[state.pictureIndex];
-                prevMode.filterClasses.forEach((cls) => dom.videoTransformLayer.classList.remove(cls));
-
-                state.pictureIndex = (state.pictureIndex + 1) % PICTURE_MODES.length;
-                const nextMode = PICTURE_MODES[state.pictureIndex];
-                nextMode.filterClasses.forEach((cls) => dom.videoTransformLayer.classList.add(cls));
-
-                dom.badgePicture.textContent = nextMode.name;
-                showToast('Picture: ' + nextMode.name + ' — ' + nextMode.desc, 'bg-amber-400');
-                resetHudTimer();
-            }
-
-            // =========================================================================
-            // 5. PLAYBACK, CROSS-ORIGIN EMBED HANDLING & STANDBY
-            // =========================================================================
-
-            /**
-             * Transfers direct focus to the OK.ru iframe and hides the HUD
-             * so LG Magic Remote pointers or native player keys work seamlessly.
-             */
-            function focusVideoPlayer() {
-                try {
-                    if (state.isStandby) {
-                        exitStandby();
-                    }
-                    hideHud();
-                    dom.videoFrame.focus();
-                    showToast('Player Focused — Click video or use Magic Remote to Pause/Scrub', 'bg-sky-400', 3800);
-                } catch (err) {
-                    console.error('Focus player error:', err);
-                }
-            }
-
-            /**
-             * Attempts cross-frame postMessage playback control on the OK.ru embed
-             * while guiding the user transparently if third-party iframe security blocks it.
-             * @param {'playPause'|'rewind'|'forward'} action
-             */
-            function sendPlayerCommand(action) {
-                try {
-                    if (state.isStandby) {
-                        exitStandby();
-                        return;
+                        btn.classList.remove('tv-btn-channel-active');
                     }
 
-                    const win = dom.videoFrame.contentWindow;
-                    if (win) {
-                        // Dispatch standard OK.ru & HTML5 iframe postMessage payload conventions
-                        if (action === 'playPause') {
-                            const method = state.isLikelyPlaying ? 'pause' : 'play';
-                            state.isLikelyPlaying = !state.isLikelyPlaying;
-                            win.postMessage(JSON.stringify({ type: method }), '*');
-                            win.postMessage({ method: method }, '*');
-                            showToast(
-                                (method === 'pause' ? 'Pause' : 'Play') + ' sent — If blocked by OK.ru, press Up or click video',
-                                'bg-sky-400',
-                                3800
-                            );
-                        } else if (action === 'rewind') {
-                            win.postMessage(JSON.stringify({ type: 'seekBy', value: -10 }), '*');
-                            win.postMessage({ method: 'rewind', seconds: 10 }, '*');
-                            showToast('Rewind -10s sent — Or press Up to scrub OK.ru timeline directly', 'bg-sky-400', 3800);
-                        } else if (action === 'forward') {
-                            win.postMessage(JSON.stringify({ type: 'seekBy', value: 10 }), '*');
-                            win.postMessage({ method: 'forward', seconds: 10 }, '*');
-                            showToast('Forward +10s sent — Or press Up to scrub OK.ru timeline directly', 'bg-sky-400', 3800);
+                    var mBtn = mobileChannelButtons[i];
+                    if (mBtn) {
+                        if (i === state.currentChannelIndex) {
+                            mBtn.classList.add('mobile-ch-active');
+                        } else {
+                            mBtn.classList.remove('mobile-ch-active');
                         }
                     }
-                    resetHudTimer();
-                } catch (err) {
-                    showToast('Press Up (Control Video) to pause/rewind inside the OK.ru player', 'bg-amber-400', 4000);
                 }
             }
 
-            /**
-             * Cleanly reloads the OK.ru iframe stream from 0:00 (recovers from buffering or restarts).
-             */
-            function restartStream() {
-                try {
-                    if (state.isStandby) {
-                        exitStandby();
+            function selectChannelByIndex(index, silent) {
+                var total = CHANNELS.length;
+                var nextIdx = ((index % total) + total) % total;
+                state.currentChannelIndex = nextIdx;
+
+                if (state.isStandby) {
+                    state.isStandby = false;
+                    dom.standbyOverlay.classList.add('hidden');
+                }
+
+                var channel = getCurrentChannel();
+                updateChannelUI(channel);
+                clearTimeout(state.loadTimer);
+
+                if (channel.url) {
+                    dom.unsupportedOverlay.classList.add('hidden');
+                    dom.loadingText.textContent = 'Loading ' + channel.label + '...';
+                    dom.loadingOverlay.classList.remove('hidden');
+                    dom.videoFrame.src = channel.url;
+
+                    state.loadTimer = setTimeout(function () {
+                        dom.loadingOverlay.classList.add('hidden');
+                    }, 2200);
+
+                    if (!silent) {
+                        showToast('Switched to ' + channel.label, 'dot-live', 1800);
+                    }
+                    resetHudTimer();
+                } else {
+                    dom.loadingOverlay.classList.add('hidden');
+                    dom.videoFrame.src = 'about:blank';
+                    dom.unsupportedChannelTag.textContent = channel.label;
+                    dom.unsupportedOverlay.classList.remove('hidden');
+                    if (!silent) {
+                        showToast(channel.label + ' — Not Supported Yet', 'dot-warn', 2200);
+                    }
+                    showHud(true);
+                }
+            }
+
+            function nextChannel() {
+                selectChannelByIndex(state.currentChannelIndex + 1, false);
+            }
+
+            function prevChannel() {
+                selectChannelByIndex(state.currentChannelIndex - 1, false);
+            }
+
+            function jumpToFirstLiveChannel() {
+                for (var i = 0; i < CHANNELS.length; i++) {
+                    if (CHANNELS[i].url) {
+                        selectChannelByIndex(i, false);
                         return;
                     }
-                    dom.loadingOverlay.classList.remove('hidden');
-                    dom.videoFrame.src = 'about:blank';
-
-                    setTimeout(() => {
-                        dom.videoFrame.src = STREAM_URL;
-                        state.isLikelyPlaying = true;
-                        setTimeout(() => {
-                            dom.loadingOverlay.classList.add('hidden');
-                        }, 900);
-                    }, 220);
-
-                    showToast('Restarting Video Stream from 0:00...', 'bg-sky-500');
-                    resetHudTimer();
-                } catch (err) {
-                    console.error('Restart stream error:', err);
                 }
             }
 
-            /**
-             * Enters OLED Cinema Standby: unloads iframe to guarantee full pause/mute on any remote.
-             */
+            // 8. FULLSCREEN, MOBILE IMMERSIVE & CAST TO TV
+            function updateFullscreenUI() {
+                var active = isNativeFullscreen() || state.isTheaterFallback || state.isMobileImmersive;
+                if (active) {
+                    dom.labelFullscreen.textContent = 'Exit Fullscreen';
+                    dom.badgeScreen.textContent = isNativeFullscreen() ? '4K Fullscreen' : 'Theater Fill';
+                    if (dom.labelMobileFs) { dom.labelMobileFs.textContent = 'Exit Full'; }
+                } else {
+                    dom.labelFullscreen.textContent = '4K Fullscreen';
+                    dom.badgeScreen.textContent = 'Window';
+                    if (dom.labelMobileFs) { dom.labelMobileFs.textContent = 'Fullscreen'; }
+                }
+            }
+
+            function setMobileImmersive(enabled) {
+                state.isMobileImmersive = enabled;
+                if (enabled) {
+                    document.body.classList.add('mobile-immersive');
+                } else {
+                    document.body.classList.remove('mobile-immersive');
+                }
+                updateFullscreenUI();
+            }
+
+            function toggleMobileFullscreen() {
+                if (isNativeFullscreen()) {
+                    toggleFullscreen();
+                    return;
+                }
+                if (state.isMobileImmersive) {
+                    setMobileImmersive(false);
+                    return;
+                }
+
+                var el = dom.cinemaStage;
+                var req = el.requestFullscreen ||
+                          el.webkitRequestFullscreen ||
+                          el.mozRequestFullScreen ||
+                          el.msRequestFullscreen;
+
+                if (req) {
+                    try {
+                        var promise = req.call(el);
+                        if (promise && typeof promise.catch === 'function') {
+                            promise.then(function () {
+                                setMobileImmersive(true);
+                            }).catch(function () {
+                                setMobileImmersive(true);
+                                showToast('Tip: Tap the video corner icon for native iOS fullscreen', 'dot-info', 3000);
+                            });
+                        } else {
+                            setMobileImmersive(true);
+                        }
+                        return;
+                    } catch (e) {
+                        // Fall through to immersive mode
+                    }
+                }
+
+                // iOS Safari fallback: fill screen and let user tap player's native fullscreen icon
+                setMobileImmersive(true);
+                showToast('Rotate phone or tap video corner icon for native fullscreen', 'dot-info', 3000);
+            }
+
+            function openCastModal() {
+                var ch = getCurrentChannel();
+                if (!ch.url) {
+                    showToast('Switch to #1 or #2 to cast to TV', 'dot-warn');
+                    return;
+                }
+                state.isCastOpen = true;
+                dom.castChannelLabel.textContent = 'Channel ' + ch.label;
+                dom.btnCastDirectLink.setAttribute('href', ch.url);
+
+                // Show native Wireless Cast button when browser supports Presentation API
+                if (typeof window.PresentationRequest === 'function') {
+                    dom.btnCastNative.classList.remove('hidden');
+                } else {
+                    dom.btnCastNative.classList.add('hidden');
+                }
+                dom.castModal.classList.remove('hidden');
+            }
+
+            function closeCastModal() {
+                state.isCastOpen = false;
+                dom.castModal.classList.add('hidden');
+            }
+
+            function triggerNativeCast() {
+                var ch = getCurrentChannel();
+                if (!ch.url || typeof window.PresentationRequest !== 'function') {
+                    showToast('Use Open Direct Stream for AirPlay / Cast', 'dot-info');
+                    return;
+                }
+                try {
+                    var req = new window.PresentationRequest([ch.url]);
+                    req.start().then(function () {
+                        closeCastModal();
+                        showToast('Casting ' + ch.label + ' to TV', 'dot-ok');
+                    }).catch(function () {
+                        showToast('No Cast TV selected — try Open Direct Stream', 'dot-info', 2800);
+                    });
+                } catch (err) {
+                    showToast('Try Open Direct Stream for AirPlay / Cast', 'dot-info', 2800);
+                }
+            }
+
+            function copyStreamLink() {
+                var ch = getCurrentChannel();
+                if (!ch.url) { return; }
+                try {
+                    var tempInput = document.createElement('textarea');
+                    tempInput.value = ch.url;
+                    tempInput.setAttribute('readonly', '');
+                    tempInput.style.position = 'fixed';
+                    tempInput.style.top = '-9999px';
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    tempInput.setSelectionRange(0, 99999);
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    showToast('Stream link copied!', 'dot-ok');
+                } catch (e) {
+                    showToast('Could not copy link', 'dot-warn');
+                }
+            }
+
+            function toggleFullscreen() {
+                if (isNativeFullscreen()) {
+                    var exitFn = document.exitFullscreen ||
+                                 document.webkitExitFullscreen ||
+                                 document.mozCancelFullScreen ||
+                                 document.msExitFullscreen;
+                    if (exitFn) {
+                        try {
+                            exitFn.call(document);
+                        } catch (e) {
+                            state.isTheaterFallback = false;
+                            updateFullscreenUI();
+                        }
+                    }
+                    return;
+                }
+
+                if (state.isTheaterFallback) {
+                    state.isTheaterFallback = false;
+                    updateFullscreenUI();
+                    showToast('Exited Theater Fill', 'dot-info');
+                    return;
+                }
+
+                var target = dom.cinemaStage;
+                var reqFn = target.requestFullscreen ||
+                            target.webkitRequestFullscreen ||
+                            target.mozRequestFullScreen ||
+                            target.msRequestFullscreen;
+
+                if (reqFn) {
+                    try {
+                        var p = reqFn.call(target);
+                        if (p && typeof p.catch === 'function') {
+                            p.catch(function () {
+                                state.isTheaterFallback = true;
+                                updateFullscreenUI();
+                                showToast('Theater Fill Enabled', 'dot-ok');
+                            });
+                        }
+                        return;
+                    } catch (err) {
+                        // Fall back below
+                    }
+                }
+
+                state.isTheaterFallback = true;
+                updateFullscreenUI();
+                showToast('Theater Fill Enabled', 'dot-ok');
+            }
+
+            // 9. ZOOM, 4K PICTURE & PLAYBACK CONTROLS
+            function applyVideoTransform() {
+                var zoom = ZOOM_MODES[state.zoomIndex];
+                var pic = PICTURE_MODES[state.pictureIndex];
+                dom.videoTransformLayer.style.transform = zoom.transform;
+                dom.videoTransformLayer.style.filter = pic.filter;
+                dom.badgeZoom.textContent = zoom.name;
+                dom.badgePicture.textContent = pic.name;
+            }
+
+            function cycleZoom() {
+                state.zoomIndex = (state.zoomIndex + 1) % ZOOM_MODES.length;
+                applyVideoTransform();
+                showToast('Zoom: ' + ZOOM_MODES[state.zoomIndex].name, 'dot-ok');
+                resetHudTimer();
+            }
+
+            function cyclePictureMode() {
+                state.pictureIndex = (state.pictureIndex + 1) % PICTURE_MODES.length;
+                applyVideoTransform();
+                showToast('Picture: ' + PICTURE_MODES[state.pictureIndex].name, 'dot-info');
+                resetHudTimer();
+            }
+
+            function focusVideoPlayer() {
+                if (!getCurrentChannel().url) {
+                    showToast('Switch to #1 or #2 first', 'dot-warn');
+                    return;
+                }
+                hideHud(true);
+                try {
+                    dom.videoFrame.focus();
+                } catch (e) {
+                    // Cross-origin focus may be ignored by browser
+                }
+                showToast('Aim pointer at video for native play, pause & rewind', 'dot-info', 2800);
+            }
+
+            function sendPlayerCommand(cmd) {
+                if (!getCurrentChannel().url) {
+                    showToast('No active stream on this channel', 'dot-warn');
+                    return;
+                }
+                try {
+                    if (dom.videoFrame && dom.videoFrame.contentWindow) {
+                        dom.videoFrame.contentWindow.postMessage(JSON.stringify({ type: cmd }), '*');
+                    }
+                } catch (e) {
+                    // Cross-origin OK.ru player may ignore external postMessage
+                }
+
+                if (cmd === 'playPause') {
+                    focusVideoPlayer();
+                    showToast('Click video directly to pause/play (or use Stop)', 'dot-info', 2800);
+                } else if (cmd === 'rewind') {
+                    focusVideoPlayer();
+                    showToast('Use OK.ru seek bar at bottom to rewind', 'dot-info', 2600);
+                } else if (cmd === 'forward') {
+                    focusVideoPlayer();
+                    showToast('Use OK.ru seek bar at bottom to skip ahead', 'dot-info', 2600);
+                }
+            }
+
+            function restartStream() {
+                var ch = getCurrentChannel();
+                if (!ch.url) {
+                    showToast(ch.label + ' is not supported yet', 'dot-warn');
+                    return;
+                }
+                dom.loadingText.textContent = 'Restarting ' + ch.label + '...';
+                dom.loadingOverlay.classList.remove('hidden');
+                dom.videoFrame.src = 'about:blank';
+                setTimeout(function () {
+                    dom.videoFrame.src = ch.url;
+                    clearTimeout(state.loadTimer);
+                    state.loadTimer = setTimeout(function () {
+                        dom.loadingOverlay.classList.add('hidden');
+                    }, 2200);
+                }, 120);
+                showToast('Restarting ' + ch.label, 'dot-info');
+                resetHudTimer();
+            }
+
             function enterStandby() {
                 state.isStandby = true;
-                clearTimeout(state.hudTimer);
+                clearHudTimer();
+                dom.loadingOverlay.classList.add('hidden');
                 dom.videoFrame.src = 'about:blank';
                 dom.standbyOverlay.classList.remove('hidden');
-                dom.hudContainer.classList.add('opacity-0');
-                dom.btnResumeStandby.focus({ preventScroll: true });
-                showToast('Cinema Standby — Audio & Video Halted', 'bg-zinc-400');
+                dom.miniHandle.classList.add('hidden');
+                dom.hudContainer.classList.add('hud-faded');
+                dom.hudHeader.classList.add('hud-hidden-panel');
+                dom.hudFooter.classList.add('hud-hidden-panel');
+                if (dom.btnResumeStandby) {
+                    try { dom.btnResumeStandby.focus(); } catch (e) {}
+                }
             }
 
-            /**
-             * Resumes the stream from OLED Cinema Standby.
-             */
-            function exitStandby() {
+            function resumeFromStandby() {
                 state.isStandby = false;
                 dom.standbyOverlay.classList.add('hidden');
-                dom.videoFrame.src = STREAM_URL;
-                state.isLikelyPlaying = true;
-                showHud(true);
-                showToast('Resuming Stream...', 'bg-rose-500');
+                selectChannelByIndex(state.currentChannelIndex, false);
+                showHud(false);
             }
 
-            /**
-             * Opens the 10-foot Remote Control Guide modal.
-             */
             function openGuide() {
                 state.isGuideOpen = true;
-                clearTimeout(state.hudTimer);
+                clearHudTimer();
                 dom.guideModal.classList.remove('hidden');
-                dom.btnCloseGuide.focus({ preventScroll: true });
+                if (dom.btnCloseGuide) {
+                    try { dom.btnCloseGuide.focus(); } catch (e) {}
+                }
             }
 
-            /**
-             * Closes the Remote Control Guide modal and restores HUD focus.
-             */
             function closeGuide() {
                 state.isGuideOpen = false;
                 dom.guideModal.classList.add('hidden');
-                showHud(true);
+                showHud(false);
             }
 
-            /**
-             * Smoothly fades out the 2-second fullscreen welcome intro and activates HUD focus.
-             */
-            function dismissWelcome() {
-                if (!state.isWelcomeActive) return;
-                state.isWelcomeActive = false;
-                clearTimeout(state.welcomeTimer);
-
-                dom.welcomeOverlay.classList.remove('opacity-100', 'scale-100');
-                dom.welcomeOverlay.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
-
-                // Focus primary 4K Fullscreen button once revealed
-                focusNavButton(0);
-                resetHudTimer();
-
-                setTimeout(() => {
-                    dom.welcomeOverlay.classList.add('hidden');
-                }, 500);
+            // 10. LG WEBOS REMOTE & KEYBOARD NAVIGATION
+            function moveFocusInRow(direction) {
+                var list = state.activeRow === 0 ? row0Buttons : row1Buttons;
+                var activeEl = document.activeElement;
+                var idx = list.indexOf(activeEl);
+                if (idx === -1) {
+                    idx = 0;
+                } else {
+                    idx = (idx + direction + list.length) % list.length;
+                }
+                if (list[idx]) {
+                    list[idx].focus();
+                }
             }
 
-            // =========================================================================
-            // 6. LG WEBOS REMOTE & KEYBOARD NAVIGATION ENGINE
-            // =========================================================================
+            function handleKeyDown(e) {
+                var code = e.keyCode || e.which;
+                var key = e.key || '';
 
-            function handleKeyDown(event) {
-                const key = event.key;
-                const code = event.keyCode || event.which;
-
-                // 0. Allow any remote key to immediately skip the welcome intro if desired
                 if (state.isWelcomeActive) {
-                    event.preventDefault();
                     dismissWelcome();
                     return;
                 }
 
-                // 1. If Remote Guide modal is open, trap Back/Escape/Enter cleanly
-                if (state.isGuideOpen) {
-                    if (key === 'Escape' || code === WEBOS_KEYS.BACK || key === 'Enter' || key === ' ' || key === 'h' || key === 'H' || key === 'i' || key === 'I') {
-                        event.preventDefault();
+                // Back (webOS 461) / Escape (27)
+                if (code === 461 || code === 27 || key === 'Escape') {
+                    if (state.isCastOpen) {
+                        e.preventDefault();
+                        closeCastModal();
+                    } else if (state.isGuideOpen) {
+                        e.preventDefault();
                         closeGuide();
+                    } else if (state.isStandby) {
+                        e.preventDefault();
+                        resumeFromStandby();
+                    } else if (isNativeFullscreen() || state.isTheaterFallback) {
+                        e.preventDefault();
+                        toggleFullscreen();
+                    } else if (state.isMobileImmersive) {
+                        e.preventDefault();
+                        setMobileImmersive(false);
+                    } else if (state.hudVisible) {
+                        e.preventDefault();
+                        hideHud(true);
                     }
                     return;
                 }
 
-                // 2. If in OLED Standby mode, allow OK/Enter/Play/Back to resume
-                if (state.isStandby) {
-                    if (key === 'Enter' || key === ' ' || code === WEBOS_KEYS.PLAY || code === WEBOS_KEYS.PLAY_PAUSE || key === 'Escape' || code === WEBOS_KEYS.BACK) {
-                        event.preventDefault();
-                        exitStandby();
-                    }
+                if (state.isGuideOpen || state.isCastOpen) {
                     return;
                 }
 
-                // 3. Dedicated LG webOS Color Buttons & Keyboard Shortcuts (Work whether HUD is visible or hidden)
-                if (code === WEBOS_KEYS.RED || key === 'f' || key === 'F') {
-                    event.preventDefault();
+                // Direct Channel Number Keys 1-4
+                if ((code >= 49 && code <= 52) || key === '1' || key === '2' || key === '3' || key === '4') {
+                    var chNum = key >= '1' && key <= '4' ? parseInt(key, 10) : (code - 48);
+                    e.preventDefault();
+                    selectChannelByIndex(chNum - 1, false);
+                    return;
+                }
+
+                // Channel Up / Down (webOS 427/428, PageUp/PageDown)
+                if (code === 427 || code === 33 || key === 'ChannelUp' || key === 'PageUp') {
+                    e.preventDefault();
+                    nextChannel();
+                    return;
+                }
+                if (code === 428 || code === 34 || key === 'ChannelDown' || key === 'PageDown') {
+                    e.preventDefault();
+                    prevChannel();
+                    return;
+                }
+
+                // Color Keys & Keyboard Shortcuts
+                if (code === 403 || key === 'f' || key === 'F') {
+                    e.preventDefault();
                     toggleFullscreen();
                     return;
                 }
-                if (code === WEBOS_KEYS.GREEN || key === 'z' || key === 'Z') {
-                    event.preventDefault();
-                    showHud(false);
-                    cycleZoomMode();
+                if (code === 404 || key === 'z' || key === 'Z') {
+                    e.preventDefault();
+                    cycleZoom();
                     return;
                 }
-                if (code === WEBOS_KEYS.YELLOW || key === 'p' || key === 'P') {
-                    event.preventDefault();
-                    showHud(false);
+                if (code === 405 || key === 'p' || key === 'P') {
+                    e.preventDefault();
                     cyclePictureMode();
                     return;
                 }
-                if (code === WEBOS_KEYS.BLUE || key === 'r' || key === 'R') {
-                    event.preventDefault();
-                    showHud(false);
+                if (code === 406 || key === 'r' || key === 'R') {
+                    e.preventDefault();
                     restartStream();
                     return;
                 }
-                if (code === WEBOS_KEYS.INFO || key === 'i' || key === 'I' || key === '?') {
-                    event.preventDefault();
-                    openGuide();
-                    return;
-                }
-                if (key === 'h' || key === 'H') {
-                    event.preventDefault();
-                    if (state.hudVisible) {
-                        hideHud();
-                    } else {
-                        showHud(true);
-                    }
-                    return;
-                }
 
-                // 4. Hardware TV Media Keys (Play, Pause, Rewind, Fast Forward, Stop)
-                if (code === WEBOS_KEYS.PLAY || code === WEBOS_KEYS.PAUSE || code === WEBOS_KEYS.PLAY_PAUSE) {
-                    event.preventDefault();
-                    sendPlayerCommand('playPause');
-                    return;
-                }
-                if (code === WEBOS_KEYS.REWIND) {
-                    event.preventDefault();
-                    sendPlayerCommand('rewind');
-                    return;
-                }
-                if (code === WEBOS_KEYS.FAST_FORWARD) {
-                    event.preventDefault();
-                    sendPlayerCommand('forward');
-                    return;
-                }
-                if (code === WEBOS_KEYS.STOP) {
-                    event.preventDefault();
+                // Media Remote Keys
+                if (code === 413 || key === 'MediaStop') {
+                    e.preventDefault();
                     enterStandby();
                     return;
                 }
-
-                // 5. Back / Escape Key Handling
-                if (code === WEBOS_KEYS.BACK || key === 'Escape') {
-                    if (isNativeFullscreen() || state.isTheaterFallback) {
-                        event.preventDefault();
-                        toggleFullscreen();
-                    } else if (state.hudVisible) {
-                        event.preventDefault();
-                        hideHud();
-                    } else {
-                        event.preventDefault();
-                        showHud(true);
-                    }
-                    return;
-                }
-
-                // 6. D-Pad Spatial Navigation (ArrowLeft, ArrowRight, ArrowUp, ArrowDown)
-                if (key === 'ArrowDown') {
-                    event.preventDefault();
-                    showHud(true);
-                    return;
-                }
-
-                if (key === 'ArrowUp') {
-                    event.preventDefault();
-                    focusVideoPlayer();
-                    return;
-                }
-
-                if (key === 'ArrowRight') {
-                    event.preventDefault();
-                    if (!state.hudVisible) {
-                        showHud(true);
-                    } else {
-                        const currentIndex = navButtons.indexOf(document.activeElement);
-                        const nextIndex = currentIndex === -1 ? state.lastFocusedIndex : currentIndex + 1;
-                        focusNavButton(nextIndex);
-                        resetHudTimer();
-                    }
-                    return;
-                }
-
-                if (key === 'ArrowLeft') {
-                    event.preventDefault();
-                    if (!state.hudVisible) {
-                        showHud(true);
-                    } else {
-                        const currentIndex = navButtons.indexOf(document.activeElement);
-                        const prevIndex = currentIndex === -1 ? state.lastFocusedIndex : currentIndex - 1;
-                        focusNavButton(prevIndex);
-                        resetHudTimer();
-                    }
-                    return;
-                }
-
-                // 7. Wake HUD on Space if HUD is hidden (or Space triggers Play/Pause if not focused on a button)
-                if (key === ' ' && !navButtons.includes(document.activeElement)) {
-                    event.preventDefault();
+                if (code === 415 || code === 19 || key === 'MediaPlayPause') {
+                    e.preventDefault();
                     sendPlayerCommand('playPause');
+                    return;
+                }
+                if (code === 412 || key === 'MediaRewind') {
+                    e.preventDefault();
+                    sendPlayerCommand('rewind');
+                    return;
+                }
+                if (code === 417 || key === 'MediaFastForward') {
+                    e.preventDefault();
+                    sendPlayerCommand('forward');
+                    return;
+                }
+
+                // D-Pad Arrow Navigation
+                if (code === 37 || code === 38 || code === 39 || code === 40) {
+                    e.preventDefault();
+                    if (!state.hudVisible) {
+                        showHud(false);
+                        state.activeRow = 0;
+                        if (channelButtons[state.currentChannelIndex]) {
+                            channelButtons[state.currentChannelIndex].focus();
+                        }
+                        return;
+                    }
+                    resetHudTimer();
+                    if (code === 37) {
+                        moveFocusInRow(-1);
+                    } else if (code === 39) {
+                        moveFocusInRow(1);
+                    } else if (code === 38) {
+                        state.activeRow = 0;
+                        if (channelButtons[state.currentChannelIndex]) {
+                            channelButtons[state.currentChannelIndex].focus();
+                        }
+                    } else if (code === 40) {
+                        state.activeRow = 1;
+                        if (row1Buttons[0]) {
+                            row1Buttons[0].focus();
+                        }
+                    }
                 }
             }
 
-            // =========================================================================
-            // 7. EVENT LISTENERS & INITIALIZATION
-            // =========================================================================
+            // 11. EVENT BINDINGS
             function bindEvents() {
-                // Button Click Handlers
+                // Welcome overlay click to skip immediately
+                dom.welcomeOverlay.addEventListener('click', dismissWelcome);
+
+                // Hide loading overlay when iframe finishes loading
+                dom.videoFrame.addEventListener('load', function () {
+                    clearTimeout(state.loadTimer);
+                    dom.loadingOverlay.classList.add('hidden');
+                });
+
+                // Hover-lock so HUD never hides while TV pointer rests on controls
+                function onHudEnter() {
+                    state.isPointerOverHud = true;
+                    clearHudTimer();
+                }
+                function onHudLeave() {
+                    state.isPointerOverHud = false;
+                    resetHudTimer();
+                }
+                dom.hudHeader.addEventListener('mouseenter', onHudEnter);
+                dom.hudHeader.addEventListener('mouseleave', onHudLeave);
+                dom.hudFooter.addEventListener('mouseenter', onHudEnter);
+                dom.hudFooter.addEventListener('mouseleave', onHudLeave);
+
+                // Screen-edge wake strips (Top / Left / Right; bottom left clear for OK.ru)
+                function wakeFromEdge() {
+                    if (!state.isStandby && !state.isGuideOpen && !state.isWelcomeActive) {
+                        showHud(false);
+                    }
+                }
+                dom.edgeWakeTop.addEventListener('mouseenter', wakeFromEdge);
+                dom.edgeWakeLeft.addEventListener('mouseenter', wakeFromEdge);
+                dom.edgeWakeRight.addEventListener('mouseenter', wakeFromEdge);
+
+                // Top Mini-Bar Controls
+                dom.btnMiniPrev.addEventListener('click', prevChannel);
+                dom.btnMiniNext.addEventListener('click', nextChannel);
+                dom.btnMiniMenu.addEventListener('click', function () { showHud(false); });
+                dom.btnMiniFs.addEventListener('click', toggleFullscreen);
+
+                // TV Channel Buttons & Mobile Channel Buttons
+                dom.btnChPrev.addEventListener('click', prevChannel);
+                dom.btnChNext.addEventListener('click', nextChannel);
+
+                for (var i = 0; i < channelButtons.length; i++) {
+                    (function (idx) {
+                        channelButtons[idx].addEventListener('click', function () {
+                            selectChannelByIndex(idx, false);
+                        });
+                        if (mobileChannelButtons[idx]) {
+                            mobileChannelButtons[idx].addEventListener('click', function () {
+                                selectChannelByIndex(idx, false);
+                            });
+                        }
+                    })(i);
+                }
+
+                // Mobile Phone Controls (Fullscreen + Cast to TV)
+                if (dom.btnMobileFs) {
+                    dom.btnMobileFs.addEventListener('click', toggleMobileFullscreen);
+                }
+                if (dom.btnExitImmersive) {
+                    dom.btnExitImmersive.addEventListener('click', function () {
+                        if (isNativeFullscreen()) {
+                            toggleFullscreen();
+                        }
+                        setMobileImmersive(false);
+                    });
+                }
+                if (dom.btnMobileCast) {
+                    dom.btnMobileCast.addEventListener('click', openCastModal);
+                }
+                if (dom.btnCloseCast) {
+                    dom.btnCloseCast.addEventListener('click', closeCastModal);
+                }
+                if (dom.castModal) {
+                    dom.castModal.addEventListener('click', function (e) {
+                        if (e.target === dom.castModal) {
+                            closeCastModal();
+                        }
+                    });
+                }
+                if (dom.btnCastNative) {
+                    dom.btnCastNative.addEventListener('click', triggerNativeCast);
+                }
+                if (dom.btnCastCopy) {
+                    dom.btnCastCopy.addEventListener('click', copyStreamLink);
+                }
+
+                // Unsupported Overlay Buttons
+                dom.btnNextChannelOverlay.addEventListener('click', nextChannel);
+                dom.btnJumpLiveOverlay.addEventListener('click', jumpToFirstLiveChannel);
+
+                // Standby Resume
+                dom.btnResumeStandby.addEventListener('click', resumeFromStandby);
+
+                // TV Control Row Buttons
                 dom.btnFullscreen.addEventListener('click', toggleFullscreen);
                 dom.btnFocusPlayer.addEventListener('click', focusVideoPlayer);
-                dom.btnRewind.addEventListener('click', () => sendPlayerCommand('rewind'));
-                dom.btnPlayPause.addEventListener('click', () => sendPlayerCommand('playPause'));
-                dom.btnForward.addEventListener('click', () => sendPlayerCommand('forward'));
-                dom.btnZoom.addEventListener('click', cycleZoomMode);
+                dom.btnRewind.addEventListener('click', function () { sendPlayerCommand('rewind'); });
+                dom.btnPlayPause.addEventListener('click', function () { sendPlayerCommand('playPause'); });
+                dom.btnForward.addEventListener('click', function () { sendPlayerCommand('forward'); });
+                dom.btnZoom.addEventListener('click', cycleZoom);
                 dom.btnPicture.addEventListener('click', cyclePictureMode);
                 dom.btnRestart.addEventListener('click', restartStream);
                 dom.btnStandby.addEventListener('click', enterStandby);
+                dom.btnPinHud.addEventListener('click', togglePinHud);
                 dom.btnGuide.addEventListener('click', openGuide);
-                dom.btnHideHud.addEventListener('click', hideHud);
-                dom.btnCloseGuide.addEventListener('click', closeGuide);
-                dom.btnResumeStandby.addEventListener('click', exitStandby);
-                dom.welcomeOverlay.addEventListener('click', dismissWelcome);
+                dom.btnHideHud.addEventListener('click', function () { hideHud(true); });
 
-                // Remember last focused button for effortless D-pad re-entry
-                navButtons.forEach((btn, idx) => {
-                    btn.addEventListener('focus', () => {
-                        state.lastFocusedIndex = idx;
-                        resetHudTimer();
-                    });
+                // Help Modal Close
+                dom.btnCloseGuide.addEventListener('click', closeGuide);
+                dom.guideModal.addEventListener('click', function (e) {
+                    if (e.target === dom.guideModal) {
+                        closeGuide();
+                    }
                 });
 
-                // Keyboard & LG webOS Remote Listener
-                window.addEventListener('keydown', handleKeyDown);
-
-                // Wake HUD smoothly on LG Magic Remote pointer movement or touch
-                let pointerThrottle = 0;
-                const onPointerActivity = () => {
-                    const now = Date.now();
-                    if (now - pointerThrottle < 250) return;
-                    pointerThrottle = now;
-                    if (!state.isGuideOpen && !state.isStandby && !state.isWelcomeActive) {
-                        showHud(false);
+                // Fullscreen change events
+                function onFullscreenChange() {
+                    if (!isNativeFullscreen() && state.isMobileImmersive) {
+                        setMobileImmersive(false);
                     }
-                };
-                window.addEventListener('mousemove', onPointerActivity, { passive: true });
-                window.addEventListener('touchstart', onPointerActivity, { passive: true });
+                    updateFullscreenUI();
+                }
+                document.addEventListener('fullscreenchange', onFullscreenChange);
+                document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+                document.addEventListener('mozfullscreenchange', onFullscreenChange);
 
-                // Fullscreen change state sync (standard + webkit for webOS)
-                document.addEventListener('fullscreenchange', syncFullscreenUI);
-                document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+                // Remote / Keyboard listener
+                document.addEventListener('keydown', handleKeyDown);
             }
 
+            // 12. INITIALIZATION
             function init() {
-                updateClock();
-                setInterval(updateClock, 15000);
-                bindEvents();
-                syncFullscreenUI();
+                try {
+                    updateClock();
+                    setInterval(updateClock, 15000);
+                    applyVideoTransform();
+                    updateChannelUI(getCurrentChannel());
+                    updateFullscreenUI();
+                    bindEvents();
 
-                // Hold welcome intro briefly while the OK.ru stream buffers, then fade out cleanly (~2s total)
-                state.welcomeTimer = setTimeout(dismissWelcome, INTRO_HOLD_MS);
+                    // Auto-dismiss Welcome Intro after 3.5s (plus smooth fade)
+                    state.welcomeTimer = setTimeout(dismissWelcome, INTRO_HOLD_MS);
+                } catch (err) {
+                    // Fail-safe: ensure intro never gets stuck
+                    if (dom.welcomeOverlay) {
+                        dom.welcomeOverlay.classList.add('hidden');
+                    }
+                }
             }
 
-            // Initialize immediately when DOM is ready so the 2s intro doesn't stall waiting for external iframe assets
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', init);
             } else {
