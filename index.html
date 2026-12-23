@@ -53,7 +53,6 @@
             align-items: center;
             justify-content: center;
             transition: transform 0.35s ease, filter 0.35s ease;
-            will-change: transform, filter;
         }
 
         #videoFrame {
@@ -491,20 +490,367 @@
             height: 20px;
             flex-shrink: 0;
         }
+
+        /* =====================================================================
+           PHONE-ONLY SIMPLIFIED MODE (CHANNELS + FULLSCREEN + CAST TO TV)
+           Hidden on TVs and desktops so the webOS TV interface stays untouched
+           ===================================================================== */
+        #mobileHeader,
+        #mobileControls,
+        #btnExitImmersive {
+            display: none;
+        }
+
+        #castModal {
+            z-index: 85;
+            background: rgba(0, 0, 0, 0.86);
+            backdrop-filter: blur(12px);
+        }
+
+        .cast-card {
+            width: 100%;
+            max-width: 440px;
+            background: #111116;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 22px;
+            padding: 22px;
+            text-align: left;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+        }
+
+        .cast-action-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .cast-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .cast-action-primary {
+            background: #e11d48;
+            border-color: rgba(251, 113, 133, 0.5);
+        }
+
+        /* Phone Portrait & Small Screens (Does Not Affect 720p/1080p/4K TVs) */
+        @media (max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+            #hudContainer,
+            #miniHandle,
+            .edge-wake {
+                display: none !important;
+            }
+
+            #cinemaStage {
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: stretch;
+                height: 100vh;
+                height: 100dvh;
+                background: #050507;
+            }
+
+            #mobileHeader {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 16px;
+                background: #09090d;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                flex-shrink: 0;
+                z-index: 30;
+            }
+
+            #videoTransformLayer {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 9;
+                max-height: 52dvh;
+                flex-shrink: 0;
+                background: #000000;
+            }
+
+            #mobileControls {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 16px;
+                flex: 1;
+                padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px)) 16px;
+                background: linear-gradient(180deg, #0b0b10 0%, #050507 100%);
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+                z-index: 50;
+                overflow-y: auto;
+            }
+
+            .mobile-section-label {
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.12em;
+                color: #a1a1aa;
+                margin-bottom: 10px;
+            }
+
+            .mobile-channel-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+            }
+
+            .mobile-ch-btn {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 16px 8px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: rgba(28, 28, 36, 0.92);
+                color: #f4f4f5;
+                font-size: 1.2rem;
+                font-weight: 800;
+                cursor: pointer;
+                transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            }
+
+            .mobile-ch-btn:active {
+                transform: scale(0.96);
+            }
+
+            .mobile-ch-btn.mobile-ch-active {
+                background: #e11d48;
+                border-color: #fda4af;
+                color: #ffffff;
+                box-shadow: 0 0 22px rgba(225, 29, 72, 0.5);
+            }
+
+            .mobile-ch-btn.mobile-ch-dim {
+                opacity: 0.65;
+            }
+
+            .mobile-actions-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .mobile-action-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 16px 14px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                background: rgba(28, 28, 36, 0.95);
+                color: #ffffff;
+                font-size: 1rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: transform 0.15s ease, background-color 0.15s ease;
+            }
+
+            .mobile-action-btn:active {
+                transform: scale(0.97);
+            }
+
+            .mobile-action-cast {
+                background: rgba(225, 29, 72, 0.2);
+                border-color: rgba(244, 63, 94, 0.55);
+                color: #ffe4e6;
+            }
+
+            .mobile-hint {
+                font-size: 0.82rem;
+                color: #71717a;
+                text-align: center;
+                line-height: 1.45;
+            }
+
+            #unsupportedOverlay {
+                justify-content: flex-start;
+                padding-top: 96px;
+            }
+
+            #tvToast {
+                top: 16px;
+            }
+
+            /* Immersive Fullscreen Fallback (for iPhone Safari) */
+            body.mobile-immersive #mobileHeader,
+            body.mobile-immersive #mobileControls {
+                display: none !important;
+            }
+
+            body.mobile-immersive #videoTransformLayer {
+                flex: 1;
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+                max-height: none;
+                aspect-ratio: auto;
+            }
+
+            body.mobile-immersive #btnExitImmersive {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                position: fixed;
+                top: 10px;
+                left: 10px;
+                z-index: 65;
+                padding: 8px 12px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                background: rgba(10, 10, 14, 0.65);
+                color: #ffffff;
+                font-size: 0.82rem;
+                font-weight: 700;
+                backdrop-filter: blur(8px);
+                cursor: pointer;
+            }
+        }
+
+        /* Phone Landscape: Video Fills Screen + Slim Right Rail (Unobstructed Video Controls) */
+        @media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+            #cinemaStage {
+                flex-direction: row;
+            }
+
+            #mobileHeader {
+                display: none !important;
+            }
+
+            #videoTransformLayer {
+                flex: 1;
+                width: auto;
+                height: 100vh;
+                height: 100dvh;
+                max-height: none;
+                aspect-ratio: auto;
+            }
+
+            #mobileControls {
+                flex: 0 0 86px;
+                width: 86px;
+                padding: 10px 8px;
+                gap: 8px;
+                border-top: 0;
+                border-left: 1px solid rgba(255, 255, 255, 0.1);
+                justify-content: center;
+            }
+
+            .mobile-section-label,
+            .mobile-hint {
+                display: none;
+            }
+
+            .mobile-channel-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+
+            .mobile-ch-btn {
+                padding: 10px 4px;
+                font-size: 0.92rem;
+                border-radius: 10px;
+            }
+
+            .mobile-actions-row {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .mobile-action-btn {
+                padding: 10px 6px;
+                font-size: 0.72rem;
+                border-radius: 10px;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            #unsupportedOverlay {
+                justify-content: center;
+                padding: 20px 104px 20px 20px;
+            }
+        }
     </style>
 </head>
 <body>
     <div id="cinemaStage">
+        <!-- Minimal Phone Top Bar (Visible on Mobile Portrait Only) -->
+        <div id="mobileHeader">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span id="mobileLiveDot" class="live-dot dot-live"></span>
+                <span id="mobileActiveChannel" style="font-size:1.35rem; font-weight:900; letter-spacing:-0.02em;">#1</span>
+            </div>
+            <span style="font-size:0.8rem; font-weight:600; color:#a1a1aa;">Tap video for native player bar</span>
+        </div>
+
         <!-- Transform Layer for Zoom & 4K Picture Filters -->
         <div id="videoTransformLayer">
             <iframe
                 id="videoFrame"
                 src="https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1"
                 frameborder="0"
-                allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                allowfullscreen>
+                x-webkit-airplay="allow"
+                allow="autoplay; fullscreen; encrypted-media; picture-in-picture; airplay; presentation; remote-playback"
+                allowfullscreen
+                webkitallowfullscreen
+                mozallowfullscreen>
             </iframe>
         </div>
+
+        <!-- Exit Button for Phone Immersive Fullscreen Fallback -->
+        <button id="btnExitImmersive" type="button">&lsaquo; Controls</button>
+
+        <!-- Phone-Only Minimal Control Panel (Channels + Fullscreen + Cast to TV) -->
+        <section id="mobileControls" aria-label="Phone Controls">
+            <div>
+                <div class="mobile-section-label">Channels</div>
+                <div class="mobile-channel-grid">
+                    <button id="btnMobCh1" type="button" class="mobile-ch-btn mobile-ch-active">#1</button>
+                    <button id="btnMobCh2" type="button" class="mobile-ch-btn">#2</button>
+                    <button id="btnMobCh3" type="button" class="mobile-ch-btn">#3</button>
+                    <button id="btnMobCh4" type="button" class="mobile-ch-btn">#4</button>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div class="mobile-actions-row">
+                    <button id="btnMobileFs" type="button" class="mobile-action-btn">
+                        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
+                        </svg>
+                        <span id="labelMobileFs">Fullscreen</span>
+                    </button>
+
+                    <button id="btnMobileCast" type="button" class="mobile-action-btn mobile-action-cast">
+                        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 16.1A5 5 0 015.9 20M2 12.05A9 9 0 019.95 20M2 8V6a2 2 0 012-2h16a2 2 0 012 2v12a2 2 0 01-2 2h-6" />
+                            <circle cx="2" cy="20" r="1" fill="currentColor" />
+                        </svg>
+                        <span>Cast to TV</span>
+                    </button>
+                </div>
+                <div class="mobile-hint">
+                    Rotate phone sideways for full width, or tap <strong>Cast to TV</strong> for AirPlay &amp; Chromecast.
+                </div>
+            </div>
+        </section>
 
         <!-- Fullscreen Welcome Intro (3.5s) -->
         <div id="welcomeOverlay" role="dialog" aria-label="Welcome">
@@ -671,13 +1017,43 @@
                 </div>
             </div>
         </div>
+
+        <!-- Mobile Cast / AirPlay to TV Modal -->
+        <div id="castModal" class="tv-overlay hidden" role="dialog" aria-modal="true" aria-label="Cast to TV">
+            <div class="cast-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+                    <div>
+                        <div style="font-size:1.3rem; font-weight:800; color:#ffffff;">Cast to TV</div>
+                        <div id="castChannelLabel" style="font-size:0.86rem; color:#a1a1aa; margin-top:2px;">Channel #1</div>
+                    </div>
+                    <button id="btnCloseCast" type="button" class="mini-btn" style="padding:8px 14px; font-size:0.88rem;">Close</button>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+                    <button id="btnCastNative" type="button" class="cast-action-btn cast-action-primary hidden">
+                        Start Wireless Cast
+                    </button>
+                    <a id="btnCastDirectLink" href="https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1" target="_blank" rel="noopener" class="cast-action-btn cast-action-primary">
+                        Open Direct Stream (AirPlay / Cast)
+                    </a>
+                    <button id="btnCastCopy" type="button" class="cast-action-btn">
+                        Copy Stream Link
+                    </button>
+                </div>
+
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:12px 14px; font-size:0.86rem; color:#d4d4d8; line-height:1.5;">
+                    <div style="margin-bottom:8px;"><strong style="color:#ffffff;">iPhone &rarr; Samsung / AirPlay TV:</strong> Tap <em>Open Direct Stream</em> (or tap the video&apos;s bottom-right fullscreen icon), then tap the <strong>AirPlay</strong> icon &mdash; or swipe down from the top-right for <strong>Screen Mirroring</strong>.</div>
+                    <div><strong style="color:#ffffff;">Android &rarr; TV:</strong> Tap the <strong>Cast</strong> icon on the video bar, or open Chrome menu (&vellip;) &rarr; <strong>Cast</strong>.</div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
         /* =====================================================================
-           UNIVERSAL ES5 WEBOS 4K TV CONTROLLER
-           Written in rock-solid ES5 so every LG webOS TV browser runs it
-           cleanly with zero syntax errors.
+           UNIVERSAL ES5 WEBOS 4K TV & MOBILE CONTROLLER
+           Written in clean ES5 so LG webOS, Samsung Tizen, iOS Safari, and
+           Android browsers run reliably with zero syntax errors.
            ===================================================================== */
         (function () {
             'use strict';
@@ -686,8 +1062,8 @@
             var CHANNELS = [
                 { number: 1, label: '#1', url: 'https://ok.ru/videoembed/17149755137779?nochat=1&autoplay=1' },
                 { number: 2, label: '#2', url: 'https://ok.ru/videoembed/17149759921907?nochat=1&autoplay=1' },
-                { number: 3, label: '#3', url: null },
-                { number: 4, label: '#4', url: null }
+                { number: 3, label: '#3', url: 'https://ok.ru/videoembed/17194101448435?nochat=1&autoplay=1' },
+                { number: 4, label: '#4', url: 'https://ok.ru/videoembed/17194106232563?nochat=1&autoplay=1' }
             ];
 
             var ZOOM_MODES = [
@@ -722,10 +1098,12 @@
                 isTheaterFallback: false,
                 isStandby: false,
                 isGuideOpen: false,
+                isCastOpen: false,
+                isMobileImmersive: false,
                 activeRow: 0
             };
 
-            // 3. DOM REFERENCES
+            // 3. DOM ELEMENT REFERENCES
             function byId(id) {
                 return document.getElementById(id);
             }
@@ -750,17 +1128,17 @@
                 edgeWakeLeft: byId('edgeWakeLeft'),
                 edgeWakeRight: byId('edgeWakeRight'),
                 miniHandle: byId('miniHandle'),
-                miniChannelDot: byId('miniChannelDot'),
-                miniChannelLabel: byId('miniChannelLabel'),
                 btnMiniPrev: byId('btnMiniPrev'),
                 btnMiniMenu: byId('btnMiniMenu'),
+                miniChannelDot: byId('miniChannelDot'),
+                miniChannelLabel: byId('miniChannelLabel'),
                 btnMiniNext: byId('btnMiniNext'),
                 btnMiniFs: byId('btnMiniFs'),
                 hudContainer: byId('hudContainer'),
                 hudHeader: byId('hudHeader'),
                 hudFooter: byId('hudFooter'),
-                channelTitle: byId('channelTitle'),
                 channelLiveDot: byId('channelLiveDot'),
+                channelTitle: byId('channelTitle'),
                 badgeZoom: byId('badgeZoom'),
                 badgePicture: byId('badgePicture'),
                 badgeScreen: byId('badgeScreen'),
@@ -782,7 +1160,19 @@
                 btnGuide: byId('btnGuide'),
                 btnHideHud: byId('btnHideHud'),
                 guideModal: byId('guideModal'),
-                btnCloseGuide: byId('btnCloseGuide')
+                btnCloseGuide: byId('btnCloseGuide'),
+                mobileLiveDot: byId('mobileLiveDot'),
+                mobileActiveChannel: byId('mobileActiveChannel'),
+                btnMobileFs: byId('btnMobileFs'),
+                labelMobileFs: byId('labelMobileFs'),
+                btnMobileCast: byId('btnMobileCast'),
+                btnExitImmersive: byId('btnExitImmersive'),
+                castModal: byId('castModal'),
+                castChannelLabel: byId('castChannelLabel'),
+                btnCloseCast: byId('btnCloseCast'),
+                btnCastNative: byId('btnCastNative'),
+                btnCastDirectLink: byId('btnCastDirectLink'),
+                btnCastCopy: byId('btnCastCopy')
             };
 
             var channelButtons = [
@@ -792,12 +1182,52 @@
                 byId('btnCh4')
             ];
 
+            var mobileChannelButtons = [
+                byId('btnMobCh1'),
+                byId('btnMobCh2'),
+                byId('btnMobCh3'),
+                byId('btnMobCh4')
+            ];
+
+            var row0Buttons = [
+                dom.btnChPrev,
+                channelButtons[0],
+                channelButtons[1],
+                channelButtons[2],
+                channelButtons[3],
+                dom.btnChNext
+            ];
+
+            var row1Buttons = [
+                dom.btnFullscreen,
+                dom.btnFocusPlayer,
+                dom.btnRewind,
+                dom.btnPlayPause,
+                dom.btnForward,
+                dom.btnZoom,
+                dom.btnPicture,
+                dom.btnRestart,
+                dom.btnStandby,
+                dom.btnPinHud,
+                dom.btnGuide,
+                dom.btnHideHud
+            ];
+
             // 4. HELPERS
             function getCurrentChannel() {
                 return CHANNELS[state.currentChannelIndex];
             }
 
-            function showToast(message, dotClass, duration) {
+            function isNativeFullscreen() {
+                return !!(
+                    document.fullscreenElement ||
+                    document.webkitFullscreenElement ||
+                    document.mozFullScreenElement ||
+                    document.msFullscreenElement
+                );
+            }
+
+            function showToast(message, dotClass, durationMs) {
                 if (!dom.tvToast) { return; }
                 clearTimeout(state.toastTimer);
                 dom.tvToastText.textContent = message;
@@ -805,39 +1235,52 @@
                 dom.tvToast.classList.add('toast-visible');
                 state.toastTimer = setTimeout(function () {
                     dom.tvToast.classList.remove('toast-visible');
-                }, duration || 2400);
+                }, durationMs || 2200);
             }
 
             function updateClock() {
-                try {
-                    var now = new Date();
-                    var h = now.getHours();
-                    var m = now.getMinutes();
-                    var hh = h < 10 ? '0' + h : '' + h;
-                    var mm = m < 10 ? '0' + m : '' + m;
-                    dom.tvClock.textContent = hh + ':' + mm;
-                } catch (e) {
-                    // Ignore clock errors
-                }
+                if (!dom.tvClock) { return; }
+                var now = new Date();
+                var h = now.getHours();
+                var m = now.getMinutes();
+                var hh = h < 10 ? '0' + h : '' + h;
+                var mm = m < 10 ? '0' + m : '' + m;
+                dom.tvClock.textContent = hh + ':' + mm;
             }
 
-            // 5. WELCOME INTRO (MAX 2 SECONDS)
+            // 5. WELCOME OVERLAY
             function dismissWelcome() {
                 if (!state.isWelcomeActive) { return; }
                 state.isWelcomeActive = false;
                 clearTimeout(state.welcomeTimer);
-                dom.welcomeOverlay.classList.add('welcome-fade-out');
-                setTimeout(function () {
-                    dom.welcomeOverlay.classList.add('hidden');
-                }, 460);
+                if (dom.welcomeOverlay) {
+                    dom.welcomeOverlay.classList.add('welcome-fade-out');
+                    setTimeout(function () {
+                        dom.welcomeOverlay.classList.add('hidden');
+                    }, 460);
+                }
                 resetHudTimer();
             }
 
-            // 6. HUD VISIBILITY & POINTER LOCK
+            // 6. TV HUD VISIBILITY & POINTER LOCK
+            function clearHudTimer() {
+                if (state.hudTimer) {
+                    clearTimeout(state.hudTimer);
+                    state.hudTimer = null;
+                }
+            }
+
             function resetHudTimer() {
-                clearTimeout(state.hudTimer);
-                var ch = getCurrentChannel();
-                if (state.isPointerOverHud || state.isHudPinned || state.isGuideOpen || state.isStandby || state.isWelcomeActive || !ch.url) {
+                clearHudTimer();
+                if (
+                    state.isWelcomeActive ||
+                    state.isHudPinned ||
+                    state.isPointerOverHud ||
+                    state.isStandby ||
+                    state.isGuideOpen ||
+                    state.isCastOpen ||
+                    !getCurrentChannel().url
+                ) {
                     return;
                 }
                 state.hudTimer = setTimeout(function () {
@@ -845,25 +1288,29 @@
                 }, HUD_AUTO_HIDE_MS);
             }
 
-            function showHud() {
+            function showHud(skipAutoHide) {
                 state.hudVisible = true;
                 dom.hudContainer.classList.remove('hud-faded');
                 dom.hudHeader.classList.remove('hud-hidden-panel');
                 dom.hudFooter.classList.remove('hud-hidden-panel');
                 dom.miniHandle.classList.add('hidden');
-                resetHudTimer();
+                if (!skipAutoHide) {
+                    resetHudTimer();
+                } else {
+                    clearHudTimer();
+                }
             }
 
             function hideHud(force) {
-                if (state.isHudPinned && !force) { return; }
-                clearTimeout(state.hudTimer);
+                if (!force && (state.isHudPinned || state.isPointerOverHud || state.isGuideOpen || state.isStandby)) {
+                    return;
+                }
+                clearHudTimer();
                 state.hudVisible = false;
-                state.isPointerOverHud = false;
                 dom.hudContainer.classList.add('hud-faded');
                 dom.hudHeader.classList.add('hud-hidden-panel');
                 dom.hudFooter.classList.add('hud-hidden-panel');
-
-                if (!state.isWelcomeActive && !state.isStandby && !state.isGuideOpen) {
+                if (!state.isStandby && !state.isGuideOpen) {
                     dom.miniHandle.classList.remove('hidden');
                 }
             }
@@ -871,15 +1318,15 @@
             function togglePinHud() {
                 state.isHudPinned = !state.isHudPinned;
                 if (state.isHudPinned) {
-                    dom.labelPinHud.textContent = 'Pinned';
                     dom.btnPinHud.classList.add('tv-btn-pinned');
-                    clearTimeout(state.hudTimer);
+                    dom.labelPinHud.textContent = 'Pinned';
+                    showHud(true);
                     showToast('Controls Pinned Open', 'dot-ok');
                 } else {
-                    dom.labelPinHud.textContent = 'Pin Bar';
                     dom.btnPinHud.classList.remove('tv-btn-pinned');
-                    showToast('Auto-Hide Enabled', 'dot-info');
+                    dom.labelPinHud.textContent = 'Pin Bar';
                     resetHudTimer();
+                    showToast('Auto-Hide Restored', 'dot-info');
                 }
             }
 
@@ -888,13 +1335,24 @@
                 document.title = channel.label;
                 dom.channelTitle.textContent = channel.label;
                 dom.miniChannelLabel.textContent = channel.label;
+                if (dom.mobileActiveChannel) {
+                    dom.mobileActiveChannel.textContent = channel.label;
+                }
+                if (dom.castChannelLabel) {
+                    dom.castChannelLabel.textContent = 'Channel ' + channel.label;
+                }
+                if (dom.btnCastDirectLink && channel.url) {
+                    dom.btnCastDirectLink.setAttribute('href', channel.url);
+                }
 
                 if (channel.url) {
                     dom.channelLiveDot.className = 'live-dot dot-live';
                     dom.miniChannelDot.style.background = '#ffffff';
+                    if (dom.mobileLiveDot) { dom.mobileLiveDot.className = 'live-dot dot-live'; }
                 } else {
                     dom.channelLiveDot.className = 'live-dot dot-warn';
                     dom.miniChannelDot.style.background = '#fbbf24';
+                    if (dom.mobileLiveDot) { dom.mobileLiveDot.className = 'live-dot dot-warn'; }
                 }
 
                 for (var i = 0; i < channelButtons.length; i++) {
@@ -904,21 +1362,31 @@
                     } else {
                         btn.classList.remove('tv-btn-channel-active');
                     }
+
+                    var mBtn = mobileChannelButtons[i];
+                    if (mBtn) {
+                        if (i === state.currentChannelIndex) {
+                            mBtn.classList.add('mobile-ch-active');
+                        } else {
+                            mBtn.classList.remove('mobile-ch-active');
+                        }
+                    }
                 }
             }
 
             function selectChannelByIndex(index, silent) {
                 var total = CHANNELS.length;
-                state.currentChannelIndex = ((index % total) + total) % total;
-                var channel = getCurrentChannel();
+                var nextIdx = ((index % total) + total) % total;
+                state.currentChannelIndex = nextIdx;
 
                 if (state.isStandby) {
                     state.isStandby = false;
                     dom.standbyOverlay.classList.add('hidden');
                 }
 
-                clearTimeout(state.loadTimer);
+                var channel = getCurrentChannel();
                 updateChannelUI(channel);
+                clearTimeout(state.loadTimer);
 
                 if (channel.url) {
                     dom.unsupportedOverlay.classList.add('hidden');
@@ -931,145 +1399,277 @@
                     }, 2200);
 
                     if (!silent) {
-                        showToast('Channel ' + channel.label, 'dot-live');
+                        showToast('Switched to ' + channel.label, 'dot-live', 1800);
                     }
                     resetHudTimer();
                 } else {
-                    // Unsupported channel (#3 and #4 for now)
                     dom.loadingOverlay.classList.add('hidden');
                     dom.videoFrame.src = 'about:blank';
                     dom.unsupportedChannelTag.textContent = channel.label;
                     dom.unsupportedOverlay.classList.remove('hidden');
-                    showHud();
                     if (!silent) {
-                        showToast(channel.label + ' — Not Supported', 'dot-warn');
+                        showToast(channel.label + ' — Not Supported Yet', 'dot-warn', 2200);
+                    }
+                    showHud(true);
+                }
+            }
+
+            function nextChannel() {
+                selectChannelByIndex(state.currentChannelIndex + 1, false);
+            }
+
+            function prevChannel() {
+                selectChannelByIndex(state.currentChannelIndex - 1, false);
+            }
+
+            function jumpToFirstLiveChannel() {
+                for (var i = 0; i < CHANNELS.length; i++) {
+                    if (CHANNELS[i].url) {
+                        selectChannelByIndex(i, false);
+                        return;
                     }
                 }
             }
 
-            function stepChannel(delta) {
-                selectChannelByIndex(state.currentChannelIndex + delta, false);
-            }
-
-            // 8. FULLSCREEN, ZOOM & 4K PICTURE CONTROLS
-            function isNativeFullscreen() {
-                return Boolean(
-                    document.fullscreenElement ||
-                    document.webkitFullscreenElement ||
-                    document.mozFullScreenElement ||
-                    document.msFullscreenElement
-                );
-            }
-
+            // 8. FULLSCREEN, MOBILE IMMERSIVE & CAST TO TV
             function updateFullscreenUI() {
-                var active = isNativeFullscreen() || state.isTheaterFallback;
+                var active = isNativeFullscreen() || state.isTheaterFallback || state.isMobileImmersive;
                 if (active) {
                     dom.labelFullscreen.textContent = 'Exit Fullscreen';
                     dom.badgeScreen.textContent = isNativeFullscreen() ? '4K Fullscreen' : 'Theater Fill';
+                    if (dom.labelMobileFs) { dom.labelMobileFs.textContent = 'Exit Full'; }
                 } else {
                     dom.labelFullscreen.textContent = '4K Fullscreen';
                     dom.badgeScreen.textContent = 'Window';
+                    if (dom.labelMobileFs) { dom.labelMobileFs.textContent = 'Fullscreen'; }
+                }
+            }
+
+            function setMobileImmersive(enabled) {
+                state.isMobileImmersive = enabled;
+                if (enabled) {
+                    document.body.classList.add('mobile-immersive');
+                } else {
+                    document.body.classList.remove('mobile-immersive');
+                }
+                updateFullscreenUI();
+            }
+
+            function toggleMobileFullscreen() {
+                if (isNativeFullscreen()) {
+                    toggleFullscreen();
+                    return;
+                }
+                if (state.isMobileImmersive) {
+                    setMobileImmersive(false);
+                    return;
+                }
+
+                var el = dom.cinemaStage;
+                var req = el.requestFullscreen ||
+                          el.webkitRequestFullscreen ||
+                          el.mozRequestFullScreen ||
+                          el.msRequestFullscreen;
+
+                if (req) {
+                    try {
+                        var promise = req.call(el);
+                        if (promise && typeof promise.catch === 'function') {
+                            promise.then(function () {
+                                setMobileImmersive(true);
+                            }).catch(function () {
+                                setMobileImmersive(true);
+                                showToast('Tip: Tap the video corner icon for native iOS fullscreen', 'dot-info', 3000);
+                            });
+                        } else {
+                            setMobileImmersive(true);
+                        }
+                        return;
+                    } catch (e) {
+                        // Fall through to immersive mode
+                    }
+                }
+
+                // iOS Safari fallback: fill screen and let user tap player's native fullscreen icon
+                setMobileImmersive(true);
+                showToast('Rotate phone or tap video corner icon for native fullscreen', 'dot-info', 3000);
+            }
+
+            function openCastModal() {
+                var ch = getCurrentChannel();
+                if (!ch.url) {
+                    showToast('Switch to a live channel to cast to TV', 'dot-warn');
+                    return;
+                }
+                state.isCastOpen = true;
+                dom.castChannelLabel.textContent = 'Channel ' + ch.label;
+                dom.btnCastDirectLink.setAttribute('href', ch.url);
+
+                // Show native Wireless Cast button when browser supports Presentation API
+                if (typeof window.PresentationRequest === 'function') {
+                    dom.btnCastNative.classList.remove('hidden');
+                } else {
+                    dom.btnCastNative.classList.add('hidden');
+                }
+                dom.castModal.classList.remove('hidden');
+            }
+
+            function closeCastModal() {
+                state.isCastOpen = false;
+                dom.castModal.classList.add('hidden');
+            }
+
+            function triggerNativeCast() {
+                var ch = getCurrentChannel();
+                if (!ch.url || typeof window.PresentationRequest !== 'function') {
+                    showToast('Use Open Direct Stream for AirPlay / Cast', 'dot-info');
+                    return;
+                }
+                try {
+                    var req = new window.PresentationRequest([ch.url]);
+                    req.start().then(function () {
+                        closeCastModal();
+                        showToast('Casting ' + ch.label + ' to TV', 'dot-ok');
+                    }).catch(function () {
+                        showToast('No Cast TV selected — try Open Direct Stream', 'dot-info', 2800);
+                    });
+                } catch (err) {
+                    showToast('Try Open Direct Stream for AirPlay / Cast', 'dot-info', 2800);
+                }
+            }
+
+            function copyStreamLink() {
+                var ch = getCurrentChannel();
+                if (!ch.url) { return; }
+                try {
+                    var tempInput = document.createElement('textarea');
+                    tempInput.value = ch.url;
+                    tempInput.setAttribute('readonly', '');
+                    tempInput.style.position = 'fixed';
+                    tempInput.style.top = '-9999px';
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    tempInput.setSelectionRange(0, 99999);
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    showToast('Stream link copied!', 'dot-ok');
+                } catch (e) {
+                    showToast('Could not copy link', 'dot-warn');
                 }
             }
 
             function toggleFullscreen() {
-                var el = dom.cinemaStage;
-                try {
-                    if (isNativeFullscreen()) {
-                        if (document.exitFullscreen) { document.exitFullscreen(); }
-                        else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
-                        else if (document.mozCancelFullScreen) { document.mozCancelFullScreen(); }
-                        else if (document.msExitFullscreen) { document.msExitFullscreen(); }
-                        state.isTheaterFallback = false;
-                        updateFullscreenUI();
-                        showToast('Exited Fullscreen', 'dot-info');
-                        return;
+                if (isNativeFullscreen()) {
+                    var exitFn = document.exitFullscreen ||
+                                 document.webkitExitFullscreen ||
+                                 document.mozCancelFullScreen ||
+                                 document.msExitFullscreen;
+                    if (exitFn) {
+                        try {
+                            exitFn.call(document);
+                        } catch (e) {
+                            state.isTheaterFallback = false;
+                            updateFullscreenUI();
+                        }
                     }
+                    return;
+                }
 
-                    if (state.isTheaterFallback) {
-                        state.isTheaterFallback = false;
-                        updateFullscreenUI();
-                        showToast('Window Mode', 'dot-info');
-                        return;
-                    }
+                if (state.isTheaterFallback) {
+                    state.isTheaterFallback = false;
+                    updateFullscreenUI();
+                    showToast('Exited Theater Fill', 'dot-info');
+                    return;
+                }
 
-                    var req = el.requestFullscreen ||
-                              el.webkitRequestFullscreen ||
-                              el.mozRequestFullScreen ||
-                              el.msRequestFullscreen;
+                var target = dom.cinemaStage;
+                var reqFn = target.requestFullscreen ||
+                            target.webkitRequestFullscreen ||
+                            target.mozRequestFullScreen ||
+                            target.msRequestFullscreen;
 
-                    if (req) {
-                        var promise = req.call(el);
-                        if (promise && typeof promise.catch === 'function') {
-                            promise.then(function () {
-                                updateFullscreenUI();
-                                showToast('4K Fullscreen Enabled', 'dot-ok');
-                            }).catch(function () {
+                if (reqFn) {
+                    try {
+                        var p = reqFn.call(target);
+                        if (p && typeof p.catch === 'function') {
+                            p.catch(function () {
                                 state.isTheaterFallback = true;
                                 updateFullscreenUI();
-                                showToast('Theater Fill Active', 'dot-ok');
+                                showToast('Theater Fill Enabled', 'dot-ok');
                             });
-                        } else {
-                            updateFullscreenUI();
-                            showToast('4K Fullscreen Enabled', 'dot-ok');
                         }
-                    } else {
-                        state.isTheaterFallback = true;
-                        updateFullscreenUI();
-                        showToast('Theater Fill Active', 'dot-ok');
+                        return;
+                    } catch (err) {
+                        // Fall back below
                     }
-                } catch (err) {
-                    state.isTheaterFallback = !state.isTheaterFallback;
-                    updateFullscreenUI();
-                    showToast(state.isTheaterFallback ? 'Theater Fill Active' : 'Window Mode', 'dot-info');
                 }
+
+                state.isTheaterFallback = true;
+                updateFullscreenUI();
+                showToast('Theater Fill Enabled', 'dot-ok');
             }
 
-            function cycleZoomMode() {
+            // 9. ZOOM, 4K PICTURE & PLAYBACK CONTROLS
+            function applyVideoTransform() {
+                var zoom = ZOOM_MODES[state.zoomIndex];
+                var pic = PICTURE_MODES[state.pictureIndex];
+                dom.videoTransformLayer.style.transform = zoom.transform;
+                dom.videoTransformLayer.style.filter = pic.filter;
+                dom.badgeZoom.textContent = zoom.name;
+                dom.badgePicture.textContent = pic.name;
+            }
+
+            function cycleZoom() {
                 state.zoomIndex = (state.zoomIndex + 1) % ZOOM_MODES.length;
-                var mode = ZOOM_MODES[state.zoomIndex];
-                dom.videoTransformLayer.style.transform = mode.transform;
-                dom.badgeZoom.textContent = mode.name;
-                showToast('Zoom: ' + mode.name, 'dot-ok');
+                applyVideoTransform();
+                showToast('Zoom: ' + ZOOM_MODES[state.zoomIndex].name, 'dot-ok');
                 resetHudTimer();
             }
 
             function cyclePictureMode() {
                 state.pictureIndex = (state.pictureIndex + 1) % PICTURE_MODES.length;
-                var mode = PICTURE_MODES[state.pictureIndex];
-                dom.videoTransformLayer.style.filter = mode.filter;
-                dom.badgePicture.textContent = mode.name;
-                showToast('Picture: ' + mode.name, 'dot-warn');
+                applyVideoTransform();
+                showToast('Picture: ' + PICTURE_MODES[state.pictureIndex].name, 'dot-info');
                 resetHudTimer();
             }
 
-            // 9. PLAYBACK, STANDBY & CROSS-ORIGIN PLAYER HELPERS
-            function sendPlayerCommand(cmdName, toastLabel) {
-                var ch = getCurrentChannel();
-                if (!ch.url) {
-                    showToast('Switch to #1 or #2 to play video', 'dot-warn');
+            function focusVideoPlayer() {
+                if (!getCurrentChannel().url) {
+                    showToast('Switch to a live channel first', 'dot-warn');
+                    return;
+                }
+                hideHud(true);
+                try {
+                    dom.videoFrame.focus();
+                } catch (e) {
+                    // Cross-origin focus may be ignored by browser
+                }
+                showToast('Aim pointer at video for native play, pause & rewind', 'dot-info', 2800);
+            }
+
+            function sendPlayerCommand(cmd) {
+                if (!getCurrentChannel().url) {
+                    showToast('No active stream on this channel', 'dot-warn');
                     return;
                 }
                 try {
                     if (dom.videoFrame && dom.videoFrame.contentWindow) {
-                        dom.videoFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmdName }), '*');
-                        dom.videoFrame.contentWindow.postMessage({ type: cmdName }, '*');
+                        dom.videoFrame.contentWindow.postMessage(JSON.stringify({ type: cmd }), '*');
                     }
                 } catch (e) {
-                    // Cross-origin frame may ignore postMessage
+                    // Cross-origin OK.ru player may ignore external postMessage
                 }
-                showToast(toastLabel + ' — Click video directly if OK.ru blocks remote', 'dot-info', 3400);
-            }
 
-            function focusVideoPlayer() {
-                var ch = getCurrentChannel();
-                if (!ch.url) {
-                    showToast('No video on ' + ch.label, 'dot-warn');
-                    return;
+                if (cmd === 'playPause') {
+                    focusVideoPlayer();
+                    showToast('Click video directly to pause/play (or use Stop)', 'dot-info', 2800);
+                } else if (cmd === 'rewind') {
+                    focusVideoPlayer();
+                    showToast('Use OK.ru seek bar at bottom to rewind', 'dot-info', 2600);
+                } else if (cmd === 'forward') {
+                    focusVideoPlayer();
+                    showToast('Use OK.ru seek bar at bottom to skip ahead', 'dot-info', 2600);
                 }
-                hideHud(true);
-                try { dom.videoFrame.focus(); } catch (e) {}
-                showToast('Video Controls Ready — Click video to Pause/Rewind. Top bar opens Menu.', 'dot-info', 3800);
             }
 
             function restartStream() {
@@ -1083,57 +1683,70 @@
                 dom.videoFrame.src = 'about:blank';
                 setTimeout(function () {
                     dom.videoFrame.src = ch.url;
-                    setTimeout(function () {
+                    clearTimeout(state.loadTimer);
+                    state.loadTimer = setTimeout(function () {
                         dom.loadingOverlay.classList.add('hidden');
-                    }, 2000);
-                }, 150);
-                showToast('Restarting ' + ch.label + '...', 'dot-info');
+                    }, 2200);
+                }, 120);
+                showToast('Restarting ' + ch.label, 'dot-info');
                 resetHudTimer();
             }
 
             function enterStandby() {
                 state.isStandby = true;
-                clearTimeout(state.hudTimer);
-                dom.videoFrame.src = 'about:blank';
+                clearHudTimer();
                 dom.loadingOverlay.classList.add('hidden');
-                dom.unsupportedOverlay.classList.add('hidden');
-                dom.miniHandle.classList.add('hidden');
+                dom.videoFrame.src = 'about:blank';
                 dom.standbyOverlay.classList.remove('hidden');
+                dom.miniHandle.classList.add('hidden');
                 dom.hudContainer.classList.add('hud-faded');
                 dom.hudHeader.classList.add('hud-hidden-panel');
                 dom.hudFooter.classList.add('hud-hidden-panel');
-                showToast('Playback Stopped', 'dot-info');
+                if (dom.btnResumeStandby) {
+                    try { dom.btnResumeStandby.focus(); } catch (e) {}
+                }
             }
 
-            function exitStandby() {
+            function resumeFromStandby() {
                 state.isStandby = false;
                 dom.standbyOverlay.classList.add('hidden');
-                selectChannelByIndex(state.currentChannelIndex, true);
-                showHud();
-                showToast('Resuming ' + getCurrentChannel().label, 'dot-ok');
+                selectChannelByIndex(state.currentChannelIndex, false);
+                showHud(false);
             }
 
             function openGuide() {
                 state.isGuideOpen = true;
-                clearTimeout(state.hudTimer);
-                dom.miniHandle.classList.add('hidden');
+                clearHudTimer();
                 dom.guideModal.classList.remove('hidden');
+                if (dom.btnCloseGuide) {
+                    try { dom.btnCloseGuide.focus(); } catch (e) {}
+                }
             }
 
             function closeGuide() {
                 state.isGuideOpen = false;
                 dom.guideModal.classList.add('hidden');
-                if (state.hudVisible) {
-                    resetHudTimer();
+                showHud(false);
+            }
+
+            // 10. LG WEBOS REMOTE & KEYBOARD NAVIGATION
+            function moveFocusInRow(direction) {
+                var list = state.activeRow === 0 ? row0Buttons : row1Buttons;
+                var activeEl = document.activeElement;
+                var idx = list.indexOf(activeEl);
+                if (idx === -1) {
+                    idx = 0;
                 } else {
-                    dom.miniHandle.classList.remove('hidden');
+                    idx = (idx + direction + list.length) % list.length;
+                }
+                if (list[idx]) {
+                    list[idx].focus();
                 }
             }
 
-            // 10. KEYBOARD & LG WEBOS REMOTE KEY HANDLER
             function handleKeyDown(e) {
+                var code = e.keyCode || e.which;
                 var key = e.key || '';
-                var code = e.keyCode || e.which || 0;
 
                 if (state.isWelcomeActive) {
                     dismissWelcome();
@@ -1142,124 +1755,141 @@
 
                 // Back (webOS 461) / Escape (27)
                 if (code === 461 || code === 27 || key === 'Escape') {
-                    if (state.isGuideOpen) {
+                    if (state.isCastOpen) {
+                        e.preventDefault();
+                        closeCastModal();
+                    } else if (state.isGuideOpen) {
                         e.preventDefault();
                         closeGuide();
                     } else if (state.isStandby) {
                         e.preventDefault();
-                        exitStandby();
+                        resumeFromStandby();
                     } else if (isNativeFullscreen() || state.isTheaterFallback) {
                         e.preventDefault();
                         toggleFullscreen();
-                    } else if (state.hudVisible && getCurrentChannel().url) {
+                    } else if (state.isMobileImmersive) {
+                        e.preventDefault();
+                        setMobileImmersive(false);
+                    } else if (state.hudVisible) {
                         e.preventDefault();
                         hideHud(true);
-                    } else {
-                        e.preventDefault();
-                        showHud();
                     }
+                    return;
+                }
+
+                if (state.isGuideOpen || state.isCastOpen) {
                     return;
                 }
 
                 // Direct Channel Number Keys 1-4
-                if (key === '1' || code === 49) { selectChannelByIndex(0, false); return; }
-                if (key === '2' || code === 50) { selectChannelByIndex(1, false); return; }
-                if (key === '3' || code === 51) { selectChannelByIndex(2, false); return; }
-                if (key === '4' || code === 52) { selectChannelByIndex(3, false); return; }
+                if ((code >= 49 && code <= 52) || key === '1' || key === '2' || key === '3' || key === '4') {
+                    var chNum = key >= '1' && key <= '4' ? parseInt(key, 10) : (code - 48);
+                    e.preventDefault();
+                    selectChannelByIndex(chNum - 1, false);
+                    return;
+                }
 
-                // TV Channel Up (427 / PageUp 33) & Channel Down (428 / PageDown 34)
+                // Channel Up / Down (webOS 427/428, PageUp/PageDown)
                 if (code === 427 || code === 33 || key === 'ChannelUp' || key === 'PageUp') {
                     e.preventDefault();
-                    stepChannel(1);
+                    nextChannel();
                     return;
                 }
                 if (code === 428 || code === 34 || key === 'ChannelDown' || key === 'PageDown') {
                     e.preventDefault();
-                    stepChannel(-1);
+                    prevChannel();
                     return;
                 }
 
-                // LG Color Keys & Shortcuts
-                if (code === 403 || key === 'f' || key === 'F') { e.preventDefault(); toggleFullscreen(); return; }
-                if (code === 404 || key === 'z' || key === 'Z') { e.preventDefault(); cycleZoomMode(); return; }
-                if (code === 405 || key === 'p' || key === 'P') { e.preventDefault(); cyclePictureMode(); return; }
-                if (code === 406 || key === 'r' || key === 'R') { e.preventDefault(); restartStream(); return; }
-
-                // Media Hardware Keys
-                if (code === 415 || code === 19 || code === 179 || key === ' ') {
+                // Color Keys & Keyboard Shortcuts
+                if (code === 403 || key === 'f' || key === 'F') {
                     e.preventDefault();
-                    sendPlayerCommand('playPause', 'Play / Pause');
+                    toggleFullscreen();
                     return;
                 }
-                if (code === 412) { e.preventDefault(); sendPlayerCommand('seekBackward', 'Rewind -10s'); return; }
-                if (code === 417) { e.preventDefault(); sendPlayerCommand('seekForward', 'Forward +10s'); return; }
-                if (code === 413) { e.preventDefault(); enterStandby(); return; }
-
-                // Toggle HUD on 'h' or 'm'
-                if (key === 'h' || key === 'H' || key === 'm' || key === 'M') {
+                if (code === 404 || key === 'z' || key === 'Z') {
                     e.preventDefault();
-                    if (state.hudVisible) { hideHud(true); } else { showHud(); }
+                    cycleZoom();
+                    return;
+                }
+                if (code === 405 || key === 'p' || key === 'P') {
+                    e.preventDefault();
+                    cyclePictureMode();
+                    return;
+                }
+                if (code === 406 || key === 'r' || key === 'R') {
+                    e.preventDefault();
+                    restartStream();
+                    return;
+                }
+
+                // Media Remote Keys
+                if (code === 413 || key === 'MediaStop') {
+                    e.preventDefault();
+                    enterStandby();
+                    return;
+                }
+                if (code === 415 || code === 19 || key === 'MediaPlayPause') {
+                    e.preventDefault();
+                    sendPlayerCommand('playPause');
+                    return;
+                }
+                if (code === 412 || key === 'MediaRewind') {
+                    e.preventDefault();
+                    sendPlayerCommand('rewind');
+                    return;
+                }
+                if (code === 417 || key === 'MediaFastForward') {
+                    e.preventDefault();
+                    sendPlayerCommand('forward');
+                    return;
+                }
+
+                // D-Pad Arrow Navigation
+                if (code === 37 || code === 38 || code === 39 || code === 40) {
+                    e.preventDefault();
+                    if (!state.hudVisible) {
+                        showHud(false);
+                        state.activeRow = 0;
+                        if (channelButtons[state.currentChannelIndex]) {
+                            channelButtons[state.currentChannelIndex].focus();
+                        }
+                        return;
+                    }
+                    resetHudTimer();
+                    if (code === 37) {
+                        moveFocusInRow(-1);
+                    } else if (code === 39) {
+                        moveFocusInRow(1);
+                    } else if (code === 38) {
+                        state.activeRow = 0;
+                        if (channelButtons[state.currentChannelIndex]) {
+                            channelButtons[state.currentChannelIndex].focus();
+                        }
+                    } else if (code === 40) {
+                        state.activeRow = 1;
+                        if (row1Buttons[0]) {
+                            row1Buttons[0].focus();
+                        }
+                    }
                 }
             }
 
-            // 11. EVENT BINDINGS & INIT
+            // 11. EVENT BINDINGS
             function bindEvents() {
+                // Welcome overlay click to skip immediately
                 dom.welcomeOverlay.addEventListener('click', dismissWelcome);
 
-                // Channel Buttons
-                dom.btnChPrev.addEventListener('click', function () { stepChannel(-1); });
-                dom.btnChNext.addEventListener('click', function () { stepChannel(1); });
-                for (var i = 0; i < channelButtons.length; i++) {
-                    (function (idx) {
-                        channelButtons[idx].addEventListener('click', function () {
-                            selectChannelByIndex(idx, false);
-                        });
-                    })(i);
-                }
+                // Hide loading overlay when iframe finishes loading
+                dom.videoFrame.addEventListener('load', function () {
+                    clearTimeout(state.loadTimer);
+                    dom.loadingOverlay.classList.add('hidden');
+                });
 
-                // Unsupported Overlay Buttons
-                dom.btnNextChannelOverlay.addEventListener('click', function () { stepChannel(1); });
-                dom.btnJumpLiveOverlay.addEventListener('click', function () { selectChannelByIndex(0, false); });
-
-                // Control Dock Buttons
-                dom.btnFullscreen.addEventListener('click', toggleFullscreen);
-                dom.btnFocusPlayer.addEventListener('click', focusVideoPlayer);
-                dom.btnRewind.addEventListener('click', function () { sendPlayerCommand('seekBackward', 'Rewind -10s'); });
-                dom.btnPlayPause.addEventListener('click', function () { sendPlayerCommand('playPause', 'Play / Pause'); });
-                dom.btnForward.addEventListener('click', function () { sendPlayerCommand('seekForward', 'Forward +10s'); });
-                dom.btnZoom.addEventListener('click', cycleZoomMode);
-                dom.btnPicture.addEventListener('click', cyclePictureMode);
-                dom.btnRestart.addEventListener('click', restartStream);
-                dom.btnStandby.addEventListener('click', enterStandby);
-                dom.btnPinHud.addEventListener('click', togglePinHud);
-                dom.btnGuide.addEventListener('click', openGuide);
-                dom.btnHideHud.addEventListener('click', function () { hideHud(true); });
-                dom.btnCloseGuide.addEventListener('click', closeGuide);
-                dom.btnResumeStandby.addEventListener('click', exitStandby);
-
-                // Always-Accessible Top Mini Bar (Built for LG TV Mouse Pointer)
-                dom.btnMiniPrev.addEventListener('click', function () { stepChannel(-1); });
-                dom.btnMiniNext.addEventListener('click', function () { stepChannel(1); });
-                dom.btnMiniMenu.addEventListener('click', showHud);
-                dom.btnMiniFs.addEventListener('click', toggleFullscreen);
-
-                // Edge Pointer Wake Strips
-                function wakeFromEdge() {
-                    if (!state.hudVisible && !state.isGuideOpen && !state.isStandby && !state.isWelcomeActive) {
-                        showHud();
-                    }
-                }
-                dom.edgeWakeTop.addEventListener('mouseenter', wakeFromEdge);
-                dom.edgeWakeTop.addEventListener('click', wakeFromEdge);
-                dom.edgeWakeLeft.addEventListener('mouseenter', wakeFromEdge);
-                dom.edgeWakeLeft.addEventListener('click', wakeFromEdge);
-                dom.edgeWakeRight.addEventListener('mouseenter', wakeFromEdge);
-                dom.edgeWakeRight.addEventListener('click', wakeFromEdge);
-
-                // Hover Lock on HUD Bars so Controls Never Vanish While Aiming TV Cursor
+                // Hover-lock so HUD never hides while TV pointer rests on controls
                 function onHudEnter() {
                     state.isPointerOverHud = true;
-                    clearTimeout(state.hudTimer);
+                    clearHudTimer();
                 }
                 function onHudLeave() {
                     state.isPointerOverHud = false;
@@ -1270,24 +1900,121 @@
                 dom.hudFooter.addEventListener('mouseenter', onHudEnter);
                 dom.hudFooter.addEventListener('mouseleave', onHudLeave);
 
-                // Hide spinner once iframe finishes loading
-                dom.videoFrame.addEventListener('load', function () {
-                    dom.loadingOverlay.classList.add('hidden');
+                // Screen-edge wake strips (Top / Left / Right; bottom left clear for OK.ru)
+                function wakeFromEdge() {
+                    if (!state.isStandby && !state.isGuideOpen && !state.isWelcomeActive) {
+                        showHud(false);
+                    }
+                }
+                dom.edgeWakeTop.addEventListener('mouseenter', wakeFromEdge);
+                dom.edgeWakeLeft.addEventListener('mouseenter', wakeFromEdge);
+                dom.edgeWakeRight.addEventListener('mouseenter', wakeFromEdge);
+
+                // Top Mini-Bar Controls
+                dom.btnMiniPrev.addEventListener('click', prevChannel);
+                dom.btnMiniNext.addEventListener('click', nextChannel);
+                dom.btnMiniMenu.addEventListener('click', function () { showHud(false); });
+                dom.btnMiniFs.addEventListener('click', toggleFullscreen);
+
+                // TV Channel Buttons & Mobile Channel Buttons
+                dom.btnChPrev.addEventListener('click', prevChannel);
+                dom.btnChNext.addEventListener('click', nextChannel);
+
+                for (var i = 0; i < channelButtons.length; i++) {
+                    (function (idx) {
+                        channelButtons[idx].addEventListener('click', function () {
+                            selectChannelByIndex(idx, false);
+                        });
+                        if (mobileChannelButtons[idx]) {
+                            mobileChannelButtons[idx].addEventListener('click', function () {
+                                selectChannelByIndex(idx, false);
+                            });
+                        }
+                    })(i);
+                }
+
+                // Mobile Phone Controls (Fullscreen + Cast to TV)
+                if (dom.btnMobileFs) {
+                    dom.btnMobileFs.addEventListener('click', toggleMobileFullscreen);
+                }
+                if (dom.btnExitImmersive) {
+                    dom.btnExitImmersive.addEventListener('click', function () {
+                        if (isNativeFullscreen()) {
+                            toggleFullscreen();
+                        }
+                        setMobileImmersive(false);
+                    });
+                }
+                if (dom.btnMobileCast) {
+                    dom.btnMobileCast.addEventListener('click', openCastModal);
+                }
+                if (dom.btnCloseCast) {
+                    dom.btnCloseCast.addEventListener('click', closeCastModal);
+                }
+                if (dom.castModal) {
+                    dom.castModal.addEventListener('click', function (e) {
+                        if (e.target === dom.castModal) {
+                            closeCastModal();
+                        }
+                    });
+                }
+                if (dom.btnCastNative) {
+                    dom.btnCastNative.addEventListener('click', triggerNativeCast);
+                }
+                if (dom.btnCastCopy) {
+                    dom.btnCastCopy.addEventListener('click', copyStreamLink);
+                }
+
+                // Unsupported Overlay Buttons
+                dom.btnNextChannelOverlay.addEventListener('click', nextChannel);
+                dom.btnJumpLiveOverlay.addEventListener('click', jumpToFirstLiveChannel);
+
+                // Standby Resume
+                dom.btnResumeStandby.addEventListener('click', resumeFromStandby);
+
+                // TV Control Row Buttons
+                dom.btnFullscreen.addEventListener('click', toggleFullscreen);
+                dom.btnFocusPlayer.addEventListener('click', focusVideoPlayer);
+                dom.btnRewind.addEventListener('click', function () { sendPlayerCommand('rewind'); });
+                dom.btnPlayPause.addEventListener('click', function () { sendPlayerCommand('playPause'); });
+                dom.btnForward.addEventListener('click', function () { sendPlayerCommand('forward'); });
+                dom.btnZoom.addEventListener('click', cycleZoom);
+                dom.btnPicture.addEventListener('click', cyclePictureMode);
+                dom.btnRestart.addEventListener('click', restartStream);
+                dom.btnStandby.addEventListener('click', enterStandby);
+                dom.btnPinHud.addEventListener('click', togglePinHud);
+                dom.btnGuide.addEventListener('click', openGuide);
+                dom.btnHideHud.addEventListener('click', function () { hideHud(true); });
+
+                // Help Modal Close
+                dom.btnCloseGuide.addEventListener('click', closeGuide);
+                dom.guideModal.addEventListener('click', function (e) {
+                    if (e.target === dom.guideModal) {
+                        closeGuide();
+                    }
                 });
 
                 // Fullscreen change events
-                document.addEventListener('fullscreenchange', updateFullscreenUI);
-                document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
-                document.addEventListener('mozfullscreenchange', updateFullscreenUI);
+                function onFullscreenChange() {
+                    if (!isNativeFullscreen() && state.isMobileImmersive) {
+                        setMobileImmersive(false);
+                    }
+                    updateFullscreenUI();
+                }
+                document.addEventListener('fullscreenchange', onFullscreenChange);
+                document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+                document.addEventListener('mozfullscreenchange', onFullscreenChange);
 
                 // Remote / Keyboard listener
                 document.addEventListener('keydown', handleKeyDown);
             }
 
+            // 12. INITIALIZATION
             function init() {
                 try {
                     updateClock();
                     setInterval(updateClock, 15000);
+                    applyVideoTransform();
                     updateChannelUI(getCurrentChannel());
                     updateFullscreenUI();
                     bindEvents();
